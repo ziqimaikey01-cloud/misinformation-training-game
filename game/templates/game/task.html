@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Training Task</title>
+</head>
+<body>
+    <h1>Training Task</h1>
+
+    <h2>Social-media-style post</h2>
+
+    <div>
+        <p><strong>{{ task.author }}</strong></p>
+        <p>{{ task.content }}</p>
+    </div>
+
+    <h2>Your judgement</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <p>Which misinformation technique or cue is most visible in this post?</p>
+
+        {% for choice in choices %}
+            <div>
+                <label>
+                    <input type="radio" name="answer" value="{{ choice }}" required>
+                    {{ choice }}
+                </label>
+            </div>
+        {% endfor %}
+
+        <p>How confident are you?</p>
+        <select name="confidence" required>
+            <option value="">Select confidence</option>
+            <option value="1">1 - Not confident</option>
+            <option value="2">2</option>
+            <option value="3">3 - Neutral</option>
+            <option value="4">4</option>
+            <option value="5">5 - Very confident</option>
+        </select>
+
+        <p>
+            <button type="submit">Submit Answer</button>
+        </p>
+    </form>
+
+    <p>
+        <a href="{% url 'home' %}">Back to home</a>
+    </p>
+</body>
+</html>

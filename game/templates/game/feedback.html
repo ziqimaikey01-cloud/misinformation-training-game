@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Feedback</title>
+</head>
+<body>
+    <h1>Feedback</h1>
+
+    <h2>Post</h2>
+    <p><strong>{{ task.author }}</strong></p>
+    <p>{{ task.content }}</p>
+
+    <h2>Your answer</h2>
+    <p>You selected: <strong>{{ selected_answer }}</strong></p>
+    <p>Your confidence: <strong>{{ confidence }}</strong></p>
+
+    {% if is_correct %}
+        <p><strong>Correct.</strong></p>
+    {% else %}
+        <p><strong>Not quite.</strong></p>
+    {% endif %}
+
+    <h2>Explanation</h2>
+    <p>Correct answer: <strong>{{ task.correct_answer }}</strong></p>
+    <p>{{ task.explanation }}</p>
+
+    <p>
+        <a href="{% url 'task' %}">Try again</a>
+    </p>
+
+    <p>
+        <a href="{% url 'home' %}">Back to home</a>
+    </p>
+</body>
+</html>
