@@ -1,4 +1,5 @@
 from django.shortcuts import render
+from .models import TrainingAttempt
 
 # Create your views here.
 SAMPLE_TASK = {
@@ -32,6 +33,17 @@ def task(request):
 
         is_correct = selected_answer == SAMPLE_TASK["correct_answer"]
 
+        TrainingAttempt.objects.create(
+            task_id=SAMPLE_TASK["id"],
+            post_author=SAMPLE_TASK["author"],
+            post_content=SAMPLE_TASK["content"],
+            selected_answer=selected_answer,
+            correct_answer=SAMPLE_TASK["correct_answer"],
+            is_correct=is_correct,
+            confidence=int(confidence),
+            training_mode="feedback",
+        )
+        
         return render(
             request,
             "game/feedback.html",
