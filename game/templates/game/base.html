@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Misinformation Training Game{% endblock %}</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f6f8;
+            color: #1f2933;
+        }
+
+        .header {
+            background: #1f2933;
+            color: white;
+            padding: 18px 40px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            margin-bottom: 24px;
+        }
+
+        .post-card {
+            border: 1px solid #d6dce1;
+            border-radius: 12px;
+            padding: 20px;
+            background: #ffffff;
+            margin: 20px 0;
+        }
+
+        .post-author {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .post-meta {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 14px;
+        }
+
+        .choice {
+            padding: 10px 0;
+        }
+
+        .button {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .button:hover {
+            background: #1d4ed8;
+        }
+
+        .secondary-link {
+            display: inline-block;
+            margin-top: 16px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .alert-correct {
+            background: #dcfce7;
+            border: 1px solid #86efac;
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .alert-incorrect {
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #e5e7eb;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 14px;
+            margin-right: 8px;
+        }
+
+        select {
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Misinformation Training Game</h1>
+    </header>
+
+    <main class="container">
+        {% block content %}
+        {% endblock %}
+    </main>
+</body>
+</html>

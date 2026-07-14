@@ -1,24 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Feedback</title>
-</head>
-<body>
+{% extends "game/base.html" %}
+
+{% block title %}Feedback{% endblock %}
+
+{% block content %}
+<div class="card">
     <h1>Feedback</h1>
 
-    <h2>Post</h2>
-    <p><strong>{{ task.author }}</strong></p>
-    <p>{{ task.content }}</p>
+    <div class="post-card">
+        <div class="post-author">{{ task.author }}</div>
+        <div class="post-meta">Social media post · Training item</div>
+        <p>{{ task.content }}</p>
+    </div>
 
     <h2>Your answer</h2>
     <p>You selected: <strong>{{ selected_answer }}</strong></p>
     <p>Your confidence: <strong>{{ confidence }}</strong></p>
 
     {% if is_correct %}
-        <p><strong>Correct.</strong></p>
+        <p class="alert-correct">Correct.</p>
     {% else %}
-        <p><strong>Not quite.</strong></p>
+        <p class="alert-incorrect">Not quite.</p>
     {% endif %}
 
     <h2>Explanation</h2>
@@ -26,11 +27,9 @@
     <p>{{ task.explanation }}</p>
 
     <p>
-        <a href="{% url 'task' %}">Try again</a>
+        <a class="button" href="{% url 'task' %}">Try again</a>
     </p>
 
-    <p>
-        <a href="{% url 'home' %}">Back to home</a>
-    </p>
-</body>
-</html>
+    <a class="secondary-link" href="{% url 'home' %}">Back to home</a>
+</div>
+{% endblock %}

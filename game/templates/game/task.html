@@ -1,16 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Training Task</title>
-</head>
-<body>
+{% extends "game/base.html" %}
+
+{% block title %}Training Task{% endblock %}
+
+{% block content %}
+<div class="card">
     <h1>Training Task</h1>
 
-    <h2>Social-media-style post</h2>
+    <p>
+        Read the social-media-style post below and identify the most visible
+        misinformation technique or cue.
+    </p>
 
-    <div>
-        <p><strong>{{ task.author }}</strong></p>
+    <div class="post-card">
+        <div class="post-author">{{ task.author }}</div>
+        <div class="post-meta">Social media post · Training item</div>
         <p>{{ task.content }}</p>
     </div>
 
@@ -22,7 +25,7 @@
         <p>Which misinformation technique or cue is most visible in this post?</p>
 
         {% for choice in choices %}
-            <div>
+            <div class="choice">
                 <label>
                     <input type="radio" name="answer" value="{{ choice }}" required>
                     {{ choice }}
@@ -31,6 +34,7 @@
         {% endfor %}
 
         <p>How confident are you?</p>
+
         <select name="confidence" required>
             <option value="">Select confidence</option>
             <option value="1">1 - Not confident</option>
@@ -41,12 +45,10 @@
         </select>
 
         <p>
-            <button type="submit">Submit Answer</button>
+            <button class="button" type="submit">Submit Answer</button>
         </p>
     </form>
 
-    <p>
-        <a href="{% url 'home' %}">Back to home</a>
-    </p>
-</body>
-</html>
+    <a class="secondary-link" href="{% url 'home' %}">Back to home</a>
+</div>
+{% endblock %}
