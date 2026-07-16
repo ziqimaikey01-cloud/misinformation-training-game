@@ -4,4 +4,9 @@ from . import views
 urlpatterns = [
     path("", views.home, name="home"),
     path("task/", views.task, name="task"),
+    path(
+        "export/attempts.csv",
+        views.export_attempts_csv,
+        name="export_attempts_csv",
+    ),
 ]

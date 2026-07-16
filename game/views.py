@@ -1,5 +1,7 @@
+import csv
 from django.shortcuts import render
 from .models import TrainingAttempt
+from django.http import HttpResponse
 
 # Create your views here.
 SAMPLE_TASK = {
@@ -63,3 +65,47 @@ def task(request):
             "choices": CUE_CHOICES,
         },
     )
+
+
+def export_attempts_csv(request):
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = (
+        'attachment; filename="training_attempts.csv"'
+    )
+
+    writer = csv.writer(response)
+
+    writer.writerow(
+        [
+            "record_id",
+            "task_id",
+            "post_author",
+            "post_content",
+            "selected_answer",
+            "correct_answer",
+            "is_correct",
+            "confidence",
+            "training_mode",
+            "submitted_at",
+        ]
+    )
+
+    attempts = TrainingAttempt.objects.order_by("submitted_at")
+
+    for attempt in attempts:
+        writer.writerow(
+            [
+                attempt.id,
+                attempt.task_id,
+                attempt.post_author,
+                attempt.post_content,
+                attempt.selected_answer,
+                attempt.correct_answer,
+                attempt.is_correct,
+                attempt.confidence,
+                attempt.training_mode,
+                attempt.submitted_at.isoformat(),
+            ]
+        )
+
+    return response
