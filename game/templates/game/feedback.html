@@ -27,7 +27,9 @@
     <p>{{ task.explanation }}</p>
 
     <p>
-        <a class="button" href="{% url 'task' %}">Try again</a>
+        <a class="button" href="{% url 'task' 'feedback' %}">
+            Try again
+        </a>
     </p>
 
     <a class="secondary-link" href="{% url 'home' %}">Back to home</a>

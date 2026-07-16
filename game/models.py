@@ -12,8 +12,10 @@ class TrainingAttempt(models.Model):
 
     confidence = models.IntegerField()
     training_mode = models.CharField(max_length=50, default="feedback")
+    reflection_text = models.TextField(blank=True, default="")
 
     submitted_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Task {self.task_id} - {self.selected_answer} - {'Correct' if self.is_correct else 'Incorrect'}"
+        result = "Correct" if self.is_correct else "Incorrect"
+        return f"Task {self.task_id} - {self.selected_answer} - {result}"

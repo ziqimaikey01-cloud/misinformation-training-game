@@ -4,7 +4,13 @@
 
 {% block content %}
 <div class="card">
-    <h1>Training Task</h1>
+    {% if is_reflection_mode %}
+        <h1>Reflection-Prompted Training</h1>
+        <p><span class="tag">Reflection mode</span></p>
+    {% else %}
+        <h1>Feedback-Based Training</h1>
+        <p><span class="tag">Feedback mode</span></p>
+    {% endif %}
 
     <p>
         Read the social-media-style post below and identify the most visible
@@ -17,17 +23,44 @@
         <p>{{ task.content }}</p>
     </div>
 
-    <h2>Your judgement</h2>
+    {% if error %}
+        <p class="alert-incorrect">{{ error }}</p>
+    {% endif %}
 
     <form method="post">
         {% csrf_token %}
 
-        <p>Which misinformation technique or cue is most visible in this post?</p>
+        {% if is_reflection_mode %}
+            <div class="prompt-box">
+                <h3>Reflection prompt</h3>
+
+                <p>Before making your judgement, consider:</p>
+
+                <ul>
+                    <li>Who is presenting this information?</li>
+                    <li>What evidence is provided?</li>
+                    <li>What kind of language is being used?</li>
+                    <li>Does the post pressure the reader to react or share?</li>
+                </ul>
+            </div>
+        {% endif %}
+
+        <h2>Your judgement</h2>
+
+        <p>
+            Which misinformation technique or cue is most visible
+            in this post?
+        </p>
 
         {% for choice in choices %}
             <div class="choice">
                 <label>
-                    <input type="radio" name="answer" value="{{ choice }}" required>
+                    <input
+                        type="radio"
+                        name="answer"
+                        value="{{ choice }}"
+                        required
+                    >
                     {{ choice }}
                 </label>
             </div>
@@ -44,11 +77,34 @@
             <option value="5">5 - Very confident</option>
         </select>
 
+        {% if is_reflection_mode %}
+            <div class="prompt-box">
+                <label for="reflection_text">
+                    <strong>
+                        Briefly explain which details influenced your answer:
+                    </strong>
+                </label>
+
+                <p>
+                    <textarea
+                        id="reflection_text"
+                        name="reflection_text"
+                        rows="4"
+                        required
+                    ></textarea>
+                </p>
+            </div>
+        {% endif %}
+
         <p>
-            <button class="button" type="submit">Submit Answer</button>
+            <button class="button" type="submit">
+                Submit Answer
+            </button>
         </p>
     </form>
 
-    <a class="secondary-link" href="{% url 'home' %}">Back to home</a>
+    <a class="secondary-link" href="{% url 'home' %}">
+        Back to home
+    </a>
 </div>
 {% endblock %}
