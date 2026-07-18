@@ -1,6 +1,35 @@
 from django.db import models
 
 # Create your models here.
+
+class TrainingItem(models.Model):
+    class Phase(models.TextChoices):
+        PRE_TEST = "pre_test", "Pre-test"
+        TRAINING = "training", "Training"
+        POST_TEST = "post_test", "Post-test"
+
+    code = models.CharField(max_length=30, unique=True)
+    author = models.CharField(max_length=200)
+    content = models.TextField()
+
+    correct_answer = models.CharField(max_length=100)
+    explanation = models.TextField()
+
+    phase = models.CharField(
+        max_length=20,
+        choices=Phase.choices,
+        default=Phase.TRAINING,
+    )
+
+    display_order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["display_order", "id"]
+
+    def __str__(self):
+        return f"{self.code} - {self.correct_answer}"
+
 class TrainingAttempt(models.Model):
     task_id = models.IntegerField()
     post_author = models.CharField(max_length=200)

@@ -1,0 +1,44 @@
+[
+  {
+    "model": "game.trainingitem",
+    "pk": 1,
+    "fields": {
+      "code": "TR001",
+      "author": "Daily Health Updates",
+      "content": "Doctors are hiding this one simple trick that can cure stress overnight. Share before it gets deleted!",
+      "correct_answer": "Conspiracy framing",
+      "explanation": "This post suggests that doctors are deliberately hiding information and uses urgent language to make the claim appear secretive and suspicious.",
+      "phase": "training",
+      "display_order": 1,
+      "is_active": true
+    }
+  },
+  {
+    "model": "game.trainingitem",
+    "pk": 2,
+    "fields": {
+      "code": "TR002",
+      "author": "University IT Security",
+      "content": "Official account notice: verify your university login through this shortened link within 30 minutes or your account will be permanently suspended.",
+      "correct_answer": "Impersonation",
+      "explanation": "The account presents itself as an official university service, but the identity and shortened link cannot be independently verified. The urgent deadline pressures the reader to act without checking.",
+      "phase": "training",
+      "display_order": 2,
+      "is_active": true
+    }
+  },
+  {
+    "model": "game.trainingitem",
+    "pk": 3,
+    "fields": {
+      "code": "TR003",
+      "author": "Campus Community News",
+      "content": "Only a heartless person would ignore this terrifying warning. Share it now if you truly care about other students.",
+      "correct_answer": "Emotional language",
+      "explanation": "The post uses guilt, fear and emotionally loaded wording to pressure the reader instead of providing verifiable evidence.",
+      "phase": "training",
+      "display_order": 3,
+      "is_active": true
+    }
+  }
+]
