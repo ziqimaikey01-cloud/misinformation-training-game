@@ -11,7 +11,10 @@
         <h1>Feedback-Based Training</h1>
         <p><span class="tag">Feedback mode</span></p>
     {% endif %}
-
+    <p class="post-meta">
+        Question {{ current_number }} of {{ total_items }}
+    </p>
+    
     <p>
         Read the social-media-style post below and identify the most visible
         misinformation technique or cue.
@@ -29,6 +32,7 @@
 
     <form method="post">
         {% csrf_token %}
+        <input type="hidden" name="item_id" value="{{ task.id }}">
 
         {% if is_reflection_mode %}
             <div class="prompt-box">

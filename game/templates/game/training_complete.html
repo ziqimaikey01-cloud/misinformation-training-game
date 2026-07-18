@@ -1,0 +1,25 @@
+{% extends "game/base.html" %}
+
+{% block title %}Training Completed{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Training Completed</h1>
+
+    <p>
+        You have completed all {{ total_items }} training items
+        in <strong>{{ mode_label }}</strong>.
+    </p>
+
+    <p>
+        Your answers, confidence ratings and interaction data
+        have been recorded.
+    </p>
+
+    <p>
+        <a class="button" href="{% url 'home' %}">
+            Back to home
+        </a>
+    </p>
+</div>
+{% endblock %}
