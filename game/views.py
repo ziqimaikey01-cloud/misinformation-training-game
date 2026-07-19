@@ -1,4 +1,5 @@
 import csv
+import uuid
 
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -18,6 +19,54 @@ VALID_MODES = {"feedback", "reflection"}
 
 
 def home(request):
+    if request.method == "POST":
+        participant_id = request.POST.get(
+            "participant_id",
+            "",
+        ).strip()
+
+        mode = request.POST.get("mode")
+
+        if not participant_id:
+            return render(
+                request,
+                "game/home.html",
+                {
+                    "error": "Please enter a participant ID.",
+                },
+            )
+
+        if len(participant_id) > 50:
+            return render(
+                request,
+                "game/home.html",
+                {
+                    "error": (
+                        "Participant ID must contain no more "
+                        "than 50 characters."
+                    ),
+                    "participant_id": participant_id,
+                },
+            )
+
+        if mode not in VALID_MODES:
+            return render(
+                request,
+                "game/home.html",
+                {
+                    "error": "Please select a valid training mode.",
+                    "participant_id": participant_id,
+                },
+            )
+
+        # Store the current training session in Django's session.
+        # A new UUID is generated whenever a mode is started.
+        request.session["participant_id"] = participant_id
+        request.session["training_session_id"] = str(uuid.uuid4())
+        request.session["training_mode"] = mode
+
+        return redirect("task", mode=mode)
+
     return render(request, "game/home.html")
 
 
@@ -25,9 +74,21 @@ def task(request, mode):
     if mode not in VALID_MODES:
         return redirect("home")
 
+    participant_id = request.session.get("participant_id")
+    session_id = request.session.get("training_session_id")
+    session_mode = request.session.get("training_mode")
+
+    # A participant must begin through the home page.
+    # This also prevents changing mode in the URL during a session.
+    if (
+        not participant_id
+        or not session_id
+        or session_mode != mode
+    ):
+        return redirect("home")
+
     is_reflection_mode = mode == "reflection"
 
-    # Only use active items assigned to the training phase.
     training_items = list(
         TrainingItem.objects.filter(
             phase=TrainingItem.Phase.TRAINING,
@@ -35,12 +96,9 @@ def task(request, mode):
         )
     )
 
-    # If the database contains no active training items, finish gracefully.
     if not training_items:
         return redirect("training_complete", mode=mode)
 
-    # On GET, the item ID comes from ?item=1.
-    # On POST, it comes from the hidden form field.
     requested_item_id = (
         request.POST.get("item_id")
         or request.GET.get("item")
@@ -54,7 +112,6 @@ def task(request, mode):
             is_active=True,
         )
     else:
-        # Opening the mode without an item ID starts from the first item.
         current_item = training_items[0]
 
     current_index = next(
@@ -67,6 +124,7 @@ def task(request, mode):
     total_items = len(training_items)
 
     next_item = None
+
     if current_index + 1 < total_items:
         next_item = training_items[current_index + 1]
 
@@ -77,11 +135,13 @@ def task(request, mode):
         "is_reflection_mode": is_reflection_mode,
         "current_number": current_number,
         "total_items": total_items,
+        "participant_id": participant_id,
     }
 
     if request.method == "POST":
         selected_answer = request.POST.get("answer")
         confidence = request.POST.get("confidence")
+
         reflection_text = request.POST.get(
             "reflection_text",
             "",
@@ -99,19 +159,31 @@ def task(request, mode):
             context["error"] = (
                 "Please select an answer and a confidence rating."
             )
-            return render(request, "game/task.html", context)
+
+            return render(
+                request,
+                "game/task.html",
+                context,
+            )
 
         if is_reflection_mode and not reflection_text:
             context["error"] = (
                 "Please provide a short reflection before submitting."
             )
-            return render(request, "game/task.html", context)
+
+            return render(
+                request,
+                "game/task.html",
+                context,
+            )
 
         is_correct = (
             selected_answer == current_item.correct_answer
         )
 
         TrainingAttempt.objects.create(
+            participant_id=participant_id,
+            session_id=session_id,
             task_id=current_item.id,
             post_author=current_item.author,
             post_content=current_item.content,
@@ -133,6 +205,7 @@ def task(request, mode):
             "next_item": next_item,
             "current_number": current_number,
             "total_items": total_items,
+            "participant_id": participant_id,
         }
 
         if is_reflection_mode:
@@ -148,11 +221,26 @@ def task(request, mode):
             result_context,
         )
 
-    return render(request, "game/task.html", context)
+    return render(
+        request,
+        "game/task.html",
+        context,
+    )
 
 
 def training_complete(request, mode):
     if mode not in VALID_MODES:
+        return redirect("home")
+
+    participant_id = request.session.get("participant_id")
+    session_id = request.session.get("training_session_id")
+    session_mode = request.session.get("training_mode")
+
+    if (
+        not participant_id
+        or not session_id
+        or session_mode != mode
+    ):
         return redirect("home")
 
     total_items = TrainingItem.objects.filter(
@@ -173,12 +261,14 @@ def training_complete(request, mode):
             "mode": mode,
             "mode_label": mode_label,
             "total_items": total_items,
+            "participant_id": participant_id,
         },
     )
 
 
 def export_attempts_csv(request):
     response = HttpResponse(content_type="text/csv")
+
     response["Content-Disposition"] = (
         'attachment; filename="training_attempts.csv"'
     )
@@ -188,6 +278,8 @@ def export_attempts_csv(request):
     writer.writerow(
         [
             "record_id",
+            "participant_id",
+            "session_id",
             "task_id",
             "post_author",
             "post_content",
@@ -207,6 +299,8 @@ def export_attempts_csv(request):
         writer.writerow(
             [
                 attempt.id,
+                attempt.participant_id,
+                attempt.session_id,
                 attempt.task_id,
                 attempt.post_author,
                 attempt.post_content,

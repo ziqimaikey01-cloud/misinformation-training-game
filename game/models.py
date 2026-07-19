@@ -1,5 +1,5 @@
 from django.db import models
-
+import uuid
 # Create your models here.
 
 class TrainingItem(models.Model):
@@ -31,6 +31,17 @@ class TrainingItem(models.Model):
         return f"{self.code} - {self.correct_answer}"
 
 class TrainingAttempt(models.Model):
+    participant_id = models.CharField(
+        max_length=50,
+        blank=True,
+        default="",
+    )
+
+    session_id = models.UUIDField(
+        default=uuid.uuid4,
+        db_index=True,
+    )
+    
     task_id = models.IntegerField()
     post_author = models.CharField(max_length=200)
     post_content = models.TextField()

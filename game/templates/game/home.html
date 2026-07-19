@@ -11,40 +11,87 @@
         techniques and cues in social-media-style content.
     </p>
 
-    <h2>Choose a training mode</h2>
+    {% if error %}
+        <p class="alert-incorrect">
+            {{ error }}
+        </p>
+    {% endif %}
 
-    <div class="mode-grid">
-        <div class="mode-card">
-            <h3>Feedback-based mode</h3>
+    <form method="post">
+        {% csrf_token %}
 
-            <p>
-                Make a judgement first, then receive immediate information
-                about whether the answer was correct, together with an
-                explanation.
-            </p>
+        <h2>Participant information</h2>
 
-            <a class="button" href="{% url 'task' 'feedback' %}">
-                Start feedback mode
-            </a>
+        <p>
+            <label for="participant_id">
+                <strong>Participant ID</strong>
+            </label>
+        </p>
+
+        <p>
+            <input
+                type="text"
+                id="participant_id"
+                name="participant_id"
+                maxlength="50"
+                value="{{ participant_id|default:'' }}"
+                placeholder="For example: P001"
+                required
+            >
+        </p>
+
+        <p class="post-meta">
+            Enter an assigned study code such as P001.
+            Do not enter your name or email address.
+        </p>
+
+        <h2>Choose a training mode</h2>
+
+        <div class="mode-grid">
+            <div class="mode-card">
+                <h3>Feedback-based mode</h3>
+
+                <p>
+                    Make a judgement first, then receive immediate information
+                    about whether the answer was correct, together with an
+                    explanation.
+                </p>
+
+                <button
+                    class="button"
+                    type="submit"
+                    name="mode"
+                    value="feedback"
+                >
+                    Start feedback mode
+                </button>
+            </div>
+
+            <div class="mode-card">
+                <h3>Reflection-prompted mode</h3>
+
+                <p>
+                    Consider the source, evidence and language before submitting
+                    a judgement and a short written reflection.
+                </p>
+
+                <button
+                    class="button"
+                    type="submit"
+                    name="mode"
+                    value="reflection"
+                >
+                    Start reflection mode
+                </button>
+            </div>
         </div>
-
-        <div class="mode-card">
-            <h3>Reflection-prompted mode</h3>
-
-            <p>
-                Consider the source, evidence and language before submitting
-                a judgement and a short written reflection.
-            </p>
-
-            <a class="button" href="{% url 'task' 'reflection' %}">
-                Start reflection mode
-            </a>
-        </div>
-    </div>
+    </form>
 
     <p>
-        <a class="secondary-link"
-           href="{% url 'export_attempts_csv' %}">
+        <a
+            class="secondary-link"
+            href="{% url 'export_attempts_csv' %}"
+        >
             Export interaction data as CSV
         </a>
     </p>
