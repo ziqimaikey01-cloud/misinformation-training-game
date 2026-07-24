@@ -1,7 +1,7 @@
 from django.contrib import admin
+
 from .models import TrainingAttempt, TrainingItem
 
-# Register your models here.
 
 @admin.register(TrainingItem)
 class TrainingItemAdmin(admin.ModelAdmin):
@@ -9,6 +9,7 @@ class TrainingItemAdmin(admin.ModelAdmin):
         "code",
         "author",
         "correct_answer",
+        "difficulty",
         "phase",
         "display_order",
         "is_active",
@@ -16,6 +17,7 @@ class TrainingItemAdmin(admin.ModelAdmin):
 
     list_filter = (
         "phase",
+        "difficulty",
         "correct_answer",
         "is_active",
     )
@@ -28,18 +30,41 @@ class TrainingItemAdmin(admin.ModelAdmin):
     )
 
     ordering = (
+        "difficulty",
         "display_order",
         "id",
     )
 
+
 @admin.register(TrainingAttempt)
 class TrainingAttemptAdmin(admin.ModelAdmin):
     list_display = (
+        "participant_id",
+        "session_id",
         "task_id",
+        "item_difficulty",
         "selected_answer",
-        "correct_answer",
         "is_correct",
         "confidence",
         "training_mode",
         "submitted_at",
+    )
+
+    list_filter = (
+        "item_difficulty",
+        "is_correct",
+        "training_mode",
+        "submitted_at",
+    )
+
+    search_fields = (
+        "participant_id",
+        "session_id",
+        "post_author",
+        "post_content",
+        "selected_answer",
+    )
+
+    ordering = (
+        "-submitted_at",
     )

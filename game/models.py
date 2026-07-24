@@ -1,12 +1,20 @@
-from django.db import models
 import uuid
-# Create your models here.
+
+from django.db import models
+
 
 class TrainingItem(models.Model):
     class Phase(models.TextChoices):
         PRE_TEST = "pre_test", "Pre-test"
         TRAINING = "training", "Training"
         POST_TEST = "post_test", "Post-test"
+
+    class Difficulty(models.IntegerChoices):
+        LEVEL_1 = 1, "Level 1"
+        LEVEL_2 = 2, "Level 2"
+        LEVEL_3 = 3, "Level 3"
+        LEVEL_4 = 4, "Level 4"
+        LEVEL_5 = 5, "Level 5"
 
     code = models.CharField(max_length=30, unique=True)
     author = models.CharField(max_length=200)
@@ -21,6 +29,12 @@ class TrainingItem(models.Model):
         default=Phase.TRAINING,
     )
 
+    difficulty = models.PositiveSmallIntegerField(
+        choices=Difficulty.choices,
+        default=Difficulty.LEVEL_1,
+        db_index=True,
+    )
+
     display_order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
 
@@ -28,7 +42,11 @@ class TrainingItem(models.Model):
         ordering = ["display_order", "id"]
 
     def __str__(self):
-        return f"{self.code} - {self.correct_answer}"
+        return (
+            f"{self.code} - Level {self.difficulty} - "
+            f"{self.correct_answer}"
+        )
+
 
 class TrainingAttempt(models.Model):
     participant_id = models.CharField(
@@ -41,8 +59,14 @@ class TrainingAttempt(models.Model):
         default=uuid.uuid4,
         db_index=True,
     )
-    
+
     task_id = models.IntegerField()
+
+    item_difficulty = models.PositiveSmallIntegerField(
+        choices=TrainingItem.Difficulty.choices,
+        default=TrainingItem.Difficulty.LEVEL_1,
+    )
+
     post_author = models.CharField(max_length=200)
     post_content = models.TextField()
 
@@ -51,11 +75,21 @@ class TrainingAttempt(models.Model):
     is_correct = models.BooleanField()
 
     confidence = models.IntegerField()
-    training_mode = models.CharField(max_length=50, default="feedback")
-    reflection_text = models.TextField(blank=True, default="")
+    training_mode = models.CharField(
+        max_length=50,
+        default="feedback",
+    )
+    reflection_text = models.TextField(
+        blank=True,
+        default="",
+    )
 
     submitted_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         result = "Correct" if self.is_correct else "Incorrect"
-        return f"Task {self.task_id} - {self.selected_answer} - {result}"
+
+        return (
+            f"Task {self.task_id} - Level {self.item_difficulty} - "
+            f"{self.selected_answer} - {result}"
+        )

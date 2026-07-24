@@ -12,6 +12,8 @@
         <p><span class="tag">Feedback mode</span></p>
     {% endif %}
     <p class="post-meta">
+        {{ task.get_difficulty_display }}
+        ·
         Question {{ current_number }} of {{ total_items }}
     </p>
     

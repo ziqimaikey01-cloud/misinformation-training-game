@@ -182,9 +182,11 @@ def task(request, mode):
         )
 
         TrainingAttempt.objects.create(
+            
             participant_id=participant_id,
             session_id=session_id,
             task_id=current_item.id,
+            item_difficulty=current_item.difficulty,
             post_author=current_item.author,
             post_content=current_item.content,
             selected_answer=selected_answer,
@@ -281,6 +283,7 @@ def export_attempts_csv(request):
             "participant_id",
             "session_id",
             "task_id",
+            "item_difficulty",
             "post_author",
             "post_content",
             "selected_answer",
@@ -302,6 +305,7 @@ def export_attempts_csv(request):
                 attempt.participant_id,
                 attempt.session_id,
                 attempt.task_id,
+                attempt.item_difficulty,
                 attempt.post_author,
                 attempt.post_content,
                 attempt.selected_answer,
