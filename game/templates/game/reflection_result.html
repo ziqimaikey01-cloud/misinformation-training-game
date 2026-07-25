@@ -39,21 +39,25 @@
         In this training mode, the correct answer is not shown immediately.
     </p>
 
+    <div class="prompt-box">
+        <strong>Progress recorded</strong>
+
+        <p>
+            Your score and level update are hidden until the end of
+            the training session so that this mode does not reveal
+            whether your answer was correct.
+        </p>
+    </div>
+    
     <p>
         {% if next_item %}
-            <a
-                class="button"
-                href="{% url 'task' mode=mode %}?item={{ next_item.id }}"
-            >
-                Next question
-            </a>
+        <a class="button" href="{% url 'task' mode=mode %}?item={{ next_item.id }}">
+            Next question
+        </a>
         {% else %}
-            <a
-                class="button"
-                href="{% url 'training_complete' mode=mode %}"
-            >
-                Finish training
-            </a>
+        <a class="button" href="{% url 'training_complete' mode=mode %}">
+            Finish training
+        </a>
         {% endif %}
     </p>
 

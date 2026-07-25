@@ -66,6 +66,23 @@ class TrainingAttempt(models.Model):
         choices=TrainingItem.Difficulty.choices,
         default=TrainingItem.Difficulty.LEVEL_1,
     )
+    level_before = models.PositiveSmallIntegerField(
+        choices=TrainingItem.Difficulty.choices,
+        default=TrainingItem.Difficulty.LEVEL_1,
+    )
+
+    level_after = models.PositiveSmallIntegerField(
+        choices=TrainingItem.Difficulty.choices,
+        default=TrainingItem.Difficulty.LEVEL_1,
+    )
+
+    score_awarded = models.PositiveIntegerField(
+        default=0,
+    )
+
+    score_after = models.PositiveIntegerField(
+        default=0,
+    )
 
     post_author = models.CharField(max_length=200)
     post_content = models.TextField()

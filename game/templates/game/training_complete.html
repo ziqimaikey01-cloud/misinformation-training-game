@@ -15,6 +15,20 @@
         Your answers, confidence ratings and interaction data
         have been recorded.
     </p>
+    
+    <div class="prompt-box">
+        <h2>Final result</h2>
+
+        <p>
+            Final score:
+            <strong>{{ current_score }}</strong>
+        </p>
+
+        <p>
+            Final level:
+            <strong>Level {{ current_level }}</strong>
+        </p>
+    </div>
 
     <p>
         <a class="button" href="{% url 'home' %}">

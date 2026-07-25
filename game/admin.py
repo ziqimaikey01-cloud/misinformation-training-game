@@ -43,6 +43,10 @@ class TrainingAttemptAdmin(admin.ModelAdmin):
         "session_id",
         "task_id",
         "item_difficulty",
+        "level_before",
+        "level_after",
+        "score_awarded",
+        "score_after",
         "selected_answer",
         "is_correct",
         "confidence",
@@ -52,6 +56,8 @@ class TrainingAttemptAdmin(admin.ModelAdmin):
 
     list_filter = (
         "item_difficulty",
+        "level_before",
+        "level_after",
         "is_correct",
         "training_mode",
         "submitted_at",

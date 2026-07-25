@@ -64,6 +64,8 @@ def home(request):
         request.session["participant_id"] = participant_id
         request.session["training_session_id"] = str(uuid.uuid4())
         request.session["training_mode"] = mode
+        request.session["current_level"] = 1
+        request.session["current_score"] = 0
 
         return redirect("task", mode=mode)
 
@@ -77,6 +79,8 @@ def task(request, mode):
     participant_id = request.session.get("participant_id")
     session_id = request.session.get("training_session_id")
     session_mode = request.session.get("training_mode")
+    current_level = request.session.get("current_level", 1)
+    current_score = request.session.get("current_score", 0)
 
     # A participant must begin through the home page.
     # This also prevents changing mode in the URL during a session.
@@ -136,6 +140,8 @@ def task(request, mode):
         "current_number": current_number,
         "total_items": total_items,
         "participant_id": participant_id,
+        "current_level": current_level,
+        "current_score": current_score,
     }
 
     if request.method == "POST":
@@ -181,12 +187,30 @@ def task(request, mode):
             selected_answer == current_item.correct_answer
         )
 
+        level_before = current_level
+
+        if is_correct:
+            score_awarded = level_before * 10
+            level_after = min(level_before + 1, 5)
+        else:
+            score_awarded = 0
+            level_after = level_before
+
+        score_after = current_score + score_awarded
+
+        request.session["current_level"] = level_after
+        request.session["current_score"] = score_after
+
         TrainingAttempt.objects.create(
             
             participant_id=participant_id,
             session_id=session_id,
             task_id=current_item.id,
             item_difficulty=current_item.difficulty,
+            level_before=level_before,
+            level_after=level_after,
+            score_awarded=score_awarded,
+            score_after=score_after,
             post_author=current_item.author,
             post_content=current_item.content,
             selected_answer=selected_answer,
@@ -208,6 +232,10 @@ def task(request, mode):
             "current_number": current_number,
             "total_items": total_items,
             "participant_id": participant_id,
+            "level_before": level_before,
+            "level_after": level_after,
+            "score_awarded": score_awarded,
+            "score_after": score_after,
         }
 
         if is_reflection_mode:
@@ -237,7 +265,9 @@ def training_complete(request, mode):
     participant_id = request.session.get("participant_id")
     session_id = request.session.get("training_session_id")
     session_mode = request.session.get("training_mode")
-
+    current_level = request.session.get("current_level", 1)
+    current_score = request.session.get("current_score", 0)
+    
     if (
         not participant_id
         or not session_id
@@ -264,6 +294,8 @@ def training_complete(request, mode):
             "mode_label": mode_label,
             "total_items": total_items,
             "participant_id": participant_id,
+            "current_level": current_level,
+            "current_score": current_score,
         },
     )
 
@@ -284,6 +316,10 @@ def export_attempts_csv(request):
             "session_id",
             "task_id",
             "item_difficulty",
+            "level_before",
+            "level_after",
+            "score_awarded",
+            "score_after",
             "post_author",
             "post_content",
             "selected_answer",
@@ -306,6 +342,10 @@ def export_attempts_csv(request):
                 attempt.session_id,
                 attempt.task_id,
                 attempt.item_difficulty,
+                attempt.level_before,
+                attempt.level_after,
+                attempt.score_awarded,
+                attempt.score_after,
                 attempt.post_author,
                 attempt.post_content,
                 attempt.selected_answer,

@@ -21,10 +21,39 @@
     <p>Your confidence: <strong>{{ confidence }}</strong></p>
 
     {% if is_correct %}
-        <p class="alert-correct">Correct.</p>
+    <p class="alert-correct">Correct.</p>
     {% else %}
-        <p class="alert-incorrect">Not quite.</p>
+    <p class="alert-incorrect">Not quite.</p>
     {% endif %}
+    <div class="prompt-box">
+        <h2>Score and level</h2>
+
+        {% if score_awarded %}
+        <p>
+            Points earned:
+            <strong>+{{ score_awarded }}</strong>
+        </p>
+        {% else %}
+        <p>
+            Points earned:
+            <strong>0</strong>
+        </p>
+        {% endif %}
+
+        <p>
+            Level:
+            <strong>
+                Level {{ level_before }}
+                &rarr;
+                Level {{ level_after }}
+            </strong>
+        </p>
+
+        <p>
+            Total score:
+            <strong>{{ score_after }}</strong>
+        </p>
+    </div>
 
     <h2>Explanation</h2>
     <p>Correct answer: <strong>{{ task.correct_answer }}</strong></p>
@@ -32,19 +61,13 @@
 
     <p>
         {% if next_item %}
-            <a
-                class="button"
-                href="{% url 'task' mode=mode %}?item={{ next_item.id }}"
-            >
-                Next question
-            </a>
+        <a class="button" href="{% url 'task' mode=mode %}?item={{ next_item.id }}">
+            Next question
+        </a>
         {% else %}
-            <a
-                class="button"
-                href="{% url 'training_complete' mode=mode %}"
-            >
-                Finish training
-            </a>
+        <a class="button" href="{% url 'training_complete' mode=mode %}">
+            Finish training
+        </a>
         {% endif %}
     </p>
 
