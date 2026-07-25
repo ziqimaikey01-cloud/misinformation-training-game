@@ -2,7 +2,8 @@ import csv
 import uuid
 
 from django.http import HttpResponse
-from django.shortcuts import get_object_or_404, redirect, render
+# from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect, render
 
 from .models import TrainingAttempt, TrainingItem
 
@@ -16,7 +17,47 @@ CUE_CHOICES = [
 ]
 
 VALID_MODES = {"feedback", "reflection"}
+TRAINING_LENGTH = 5
 
+
+def select_next_training_item(current_level, answered_item_ids):
+    """
+    Select an unanswered item for the participant's current level.
+
+    If no unanswered item exists at the current level, select the
+    nearest available difficulty. A higher level is preferred when
+    two candidate levels are equally close.
+    """
+    candidates = list(
+        TrainingItem.objects.filter(
+            phase=TrainingItem.Phase.TRAINING,
+            is_active=True,
+        )
+        .exclude(id__in=answered_item_ids)
+        .order_by("display_order", "id")
+    )
+
+    if not candidates:
+        return None
+
+    same_level_items = [
+        item
+        for item in candidates
+        if item.difficulty == current_level
+    ]
+
+    if same_level_items:
+        return same_level_items[0]
+
+    return min(
+        candidates,
+        key=lambda item: (
+            abs(item.difficulty - current_level),
+            0 if item.difficulty > current_level else 1,
+            item.display_order,
+            item.id,
+        ),
+    )
 
 def home(request):
     if request.method == "POST":
@@ -66,6 +107,8 @@ def home(request):
         request.session["training_mode"] = mode
         request.session["current_level"] = 1
         request.session["current_score"] = 0
+        request.session["answered_item_ids"] = []
+        request.session["questions_completed"] = 0
 
         return redirect("task", mode=mode)
 
@@ -79,8 +122,18 @@ def task(request, mode):
     participant_id = request.session.get("participant_id")
     session_id = request.session.get("training_session_id")
     session_mode = request.session.get("training_mode")
+
     current_level = request.session.get("current_level", 1)
     current_score = request.session.get("current_score", 0)
+
+    answered_item_ids = request.session.get(
+        "answered_item_ids",
+        [],
+    )
+    questions_completed = request.session.get(
+        "questions_completed",
+        0,
+    )
 
     # A participant must begin through the home page.
     # This also prevents changing mode in the URL during a session.
@@ -93,44 +146,34 @@ def task(request, mode):
 
     is_reflection_mode = mode == "reflection"
 
-    training_items = list(
-        TrainingItem.objects.filter(
-            phase=TrainingItem.Phase.TRAINING,
-            is_active=True,
+    active_item_count = TrainingItem.objects.filter(
+        phase=TrainingItem.Phase.TRAINING,
+        is_active=True,
+    ).count()
+
+    total_items = min(
+        TRAINING_LENGTH,
+        active_item_count,
+    )
+
+    if total_items == 0 or questions_completed >= total_items:
+        return redirect(
+            "training_complete",
+            mode=mode,
         )
+
+    current_item = select_next_training_item(
+        current_level,
+        answered_item_ids,
     )
 
-    if not training_items:
-        return redirect("training_complete", mode=mode)
-
-    requested_item_id = (
-        request.POST.get("item_id")
-        or request.GET.get("item")
-    )
-
-    if requested_item_id:
-        current_item = get_object_or_404(
-            TrainingItem,
-            id=requested_item_id,
-            phase=TrainingItem.Phase.TRAINING,
-            is_active=True,
+    if current_item is None:
+        return redirect(
+            "training_complete",
+            mode=mode,
         )
-    else:
-        current_item = training_items[0]
 
-    current_index = next(
-        index
-        for index, item in enumerate(training_items)
-        if item.id == current_item.id
-    )
-
-    current_number = current_index + 1
-    total_items = len(training_items)
-
-    next_item = None
-
-    if current_index + 1 < total_items:
-        next_item = training_items[current_index + 1]
+    current_number = questions_completed + 1
 
     context = {
         "task": current_item,
@@ -145,6 +188,25 @@ def task(request, mode):
     }
 
     if request.method == "POST":
+        posted_item_id = request.POST.get("item_id")
+
+        # Prevent stale forms or browser refreshes from submitting
+        # an item that is no longer the expected current item.
+        if (
+            posted_item_id
+            and posted_item_id != str(current_item.id)
+        ):
+            return redirect(
+                "task",
+                mode=mode,
+            )
+
+        if current_item.id in answered_item_ids:
+            return redirect(
+                "task",
+                mode=mode,
+            )
+
         selected_answer = request.POST.get("answer")
         confidence = request.POST.get("confidence")
 
@@ -198,11 +260,25 @@ def task(request, mode):
 
         score_after = current_score + score_awarded
 
+        updated_answered_item_ids = [
+            *answered_item_ids,
+            current_item.id,
+        ]
+
+        questions_completed_after = (
+            questions_completed + 1
+        )
+
         request.session["current_level"] = level_after
         request.session["current_score"] = score_after
+        request.session["answered_item_ids"] = (
+            updated_answered_item_ids
+        )
+        request.session["questions_completed"] = (
+            questions_completed_after
+        )
 
         TrainingAttempt.objects.create(
-            
             participant_id=participant_id,
             session_id=session_id,
             task_id=current_item.id,
@@ -220,6 +296,14 @@ def task(request, mode):
             training_mode=mode,
             reflection_text=reflection_text,
         )
+
+        next_item = None
+
+        if questions_completed_after < total_items:
+            next_item = select_next_training_item(
+                level_after,
+                updated_answered_item_ids,
+            )
 
         result_context = {
             "task": current_item,
@@ -265,8 +349,19 @@ def training_complete(request, mode):
     participant_id = request.session.get("participant_id")
     session_id = request.session.get("training_session_id")
     session_mode = request.session.get("training_mode")
+
     current_level = request.session.get("current_level", 1)
     current_score = request.session.get("current_score", 0)
+
+    answered_item_ids = request.session.get(
+        "answered_item_ids",
+        [],
+    )
+    questions_completed = request.session.get(
+        "questions_completed",
+        0,
+    )
+
     
     if (
         not participant_id
@@ -275,10 +370,33 @@ def training_complete(request, mode):
     ):
         return redirect("home")
 
-    total_items = TrainingItem.objects.filter(
+    active_item_count = TrainingItem.objects.filter(
         phase=TrainingItem.Phase.TRAINING,
         is_active=True,
     ).count()
+
+    planned_total = min(
+        TRAINING_LENGTH,
+        active_item_count,
+    )
+
+    next_item = select_next_training_item(
+        current_level,
+        answered_item_ids,
+    )
+
+    # Prevent opening the completion page before the session
+    # has actually finished.
+    if (
+        questions_completed < planned_total
+        and next_item is not None
+    ):
+        return redirect(
+            "task",
+            mode=mode,
+        )
+
+    total_items = questions_completed
 
     mode_label = (
         "Feedback-based mode"
