@@ -1,68 +1,180 @@
 {% extends "game/base.html" %}
 
-{% block title %}Reflection Recorded{% endblock %}
+{% block title %}
+    Reflection Recorded
+{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h1>Reflection Recorded</h1>
 
-    <p class="post-meta">
+<!-- Reflection-mode progress -->
+<section class="training-status">
+    <div class="status-row">
+
+        <div class="status-labels">
+            <span class="tag">
+                Reflection mode
+            </span>
+
+            <span class="tag level-tag">
+                Adaptive route active
+            </span>
+
+            <span class="tag score-tag">
+                Results hidden
+            </span>
+        </div>
+
+        <span class="progress-text">
+            Question {{ current_number }} of {{ total_items }}
+        </span>
+    </div>
+
+    <progress
+        class="training-progress"
+        value="{{ current_number }}"
+        max="{{ total_items }}"
+        aria-label="Training progress"
+    >
         Question {{ current_number }} of {{ total_items }}
-    </p>
+    </progress>
+</section>
 
-    <div class="post-card">
-        <div class="post-author">{{ task.author }}</div>
-        <div class="post-meta">Social media post · Training item</div>
-        <p>{{ task.content }}</p>
+
+<!-- The social-media post that was judged -->
+<article class="social-post">
+    <div class="social-post-layout">
+
+        <div
+            class="profile-avatar"
+            aria-hidden="true"
+        >
+            {{ task.author|first }}
+        </div>
+
+        <div>
+            <div class="post-account-line">
+                <span class="post-display-name">
+                    {{ task.author }}
+                </span>
+
+                <span class="post-handle">
+                    @{{ task.author|slugify }}
+                </span>
+
+                <span class="post-time">
+                    · 2h
+                </span>
+            </div>
+
+            <div class="post-body">
+                {{ task.content }}
+            </div>
+
+            <div
+                class="post-actions"
+                aria-label="Simulated social-media actions"
+            >
+                <span class="post-action">
+                    <span aria-hidden="true">◯</span>
+                    <span class="post-action-count">Reply</span>
+                </span>
+
+                <span class="post-action">
+                    <span aria-hidden="true">↻</span>
+                    <span class="post-action-count">Repost</span>
+                </span>
+
+                <span class="post-action">
+                    <span aria-hidden="true">♡</span>
+                    <span class="post-action-count">Like</span>
+                </span>
+
+                <span class="post-action">
+                    <span aria-hidden="true">⇧</span>
+                    <span class="post-action-count">Share</span>
+                </span>
+            </div>
+        </div>
     </div>
+</article>
 
-    <h2>Your response</h2>
 
-    <p>
-        You selected:
-        <strong>{{ selected_answer }}</strong>
+<!-- Recorded reflection -->
+<section class="analysis-panel">
+
+    <h1>Reflection recorded</h1>
+
+    <p class="analysis-introduction">
+        Your judgement and written reflection have been saved.
     </p>
 
-    <p>
-        Your confidence:
-        <strong>{{ confidence }}</strong>
-    </p>
 
-    <h2>Your reflection</h2>
-
-    <div class="prompt-box">
-        {{ reflection_text }}
-    </div>
-
-    <p>
-        Your judgement and reflection have been recorded.
-        In this training mode, the correct answer is not shown immediately.
-    </p>
-
-    <div class="prompt-box">
-        <strong>Progress recorded</strong>
+    <div class="feedback-summary">
+        <h2>Your response</h2>
 
         <p>
-            Your score and level update are hidden until the end of
-            the training session so that this mode does not reveal
-            whether your answer was correct.
+            Your answer:
+            <strong>{{ selected_answer }}</strong>
+        </p>
+
+        <p>
+            Confidence:
+            <strong>{{ confidence }} out of 5</strong>
         </p>
     </div>
-    
+
+
+    <div class="feedback-summary">
+        <h2>Your reflection</h2>
+
+        <p>
+            {{ reflection_text|linebreaksbr }}
+        </p>
+    </div>
+
+
+    <div class="prompt-box">
+        <h2>Why are the results hidden?</h2>
+
+        <p>
+            This training condition does not provide immediate
+            correctness feedback.
+        </p>
+
+        <p>
+            Your score and adaptive level are updated internally,
+            but they remain hidden until the end of the session.
+            This prevents the next question from revealing whether
+            the previous judgement was correct.
+        </p>
+    </div>
+
+
     <p>
         {% if next_item %}
-        <a class="button" href="{% url 'task' mode=mode %}?item={{ next_item.id }}">
-            Next question
-        </a>
+            <a
+                class="button"
+                href="{% url 'task' mode=mode %}"
+            >
+                Continue to next post
+            </a>
         {% else %}
-        <a class="button" href="{% url 'training_complete' mode=mode %}">
-            Finish training
-        </a>
+            <a
+                class="button"
+                href="{% url 'training_complete' mode=mode %}"
+            >
+                Finish training
+            </a>
         {% endif %}
     </p>
 
-    <a class="secondary-link" href="{% url 'home' %}">
-        Back to home
+
+    <a
+        class="secondary-link"
+        href="{% url 'home' %}"
+    >
+        Leave training and return home
     </a>
-</div>
+</section>
+
 {% endblock %}

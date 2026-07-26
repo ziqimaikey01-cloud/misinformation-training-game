@@ -1,165 +1,1178 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <title>{% block title %}Misinformation Training Game{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>
+        {% block title %}
+        Misinformation Training Game
+        {% endblock %}
+    </title>
 
     <style>
+        :root {
+            --page-background: #ffffff;
+            --surface: #ffffff;
+            --surface-soft: #f7f9f9;
+            --surface-blue: #eff8ff;
+
+            --text-primary: #0f1419;
+            --text-secondary: #536471;
+
+            --border: #eff3f4;
+            --border-strong: #d8e0e5;
+
+            --primary: #1d9bf0;
+            --primary-hover: #1a8cd8;
+
+            --success-background: #e8f8ee;
+            --success-border: #56c980;
+            --success-text: #176b38;
+
+            --error-background: #fff0f1;
+            --error-border: #f07a85;
+            --error-text: #9f2430;
+
+            --warning-background: #fff8e6;
+            --warning-border: #f1c75b;
+
+            --shadow:
+                0 1px 2px rgba(15, 20, 25, 0.08),
+                0 8px 24px rgba(15, 20, 25, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
             margin: 0;
-            font-family: Arial, Helvetica, sans-serif;
-            background: #f4f6f8;
-            color: #1f2933;
+            min-height: 100vh;
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Roboto,
+                Helvetica,
+                Arial,
+                sans-serif;
+
+            background: var(--page-background);
+            color: var(--text-primary);
+            line-height: 1.5;
         }
 
-        .header {
-            background: #1f2933;
-            color: white;
-            padding: 18px 40px;
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
         }
 
-        .header h1 {
+        a {
+            color: inherit;
+        }
+
+        /* ---------------------------------------------------------
+           Overall social-media-style layout
+        --------------------------------------------------------- */
+
+        .app-layout {
+            width: 100%;
+            max-width: 1265px;
+            min-height: 100vh;
+            margin: 0 auto;
+
+            display: grid;
+            grid-template-columns:
+                240px minmax(0, 640px) 300px;
+        }
+
+        .left-sidebar {
+            min-height: 100vh;
+            padding: 16px 20px 24px 12px;
+            border-right: 1px solid var(--border);
+
+            position: sticky;
+            top: 0;
+            align-self: start;
+        }
+
+        .brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+
+            margin: 4px 0 26px;
+            padding: 8px 10px;
+
+            color: var(--text-primary);
+            text-decoration: none;
+            border-radius: 999px;
+        }
+
+        .brand-link:hover {
+            background: var(--surface-soft);
+        }
+
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+
+            display: grid;
+            place-items: center;
+
+            background: var(--primary);
+            color: #ffffff;
+
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .brand-name {
+            font-size: 19px;
+            font-weight: 750;
+            letter-spacing: -0.2px;
+        }
+
+        .side-navigation {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item {
+            min-height: 50px;
+            padding: 12px 14px;
+            border-radius: 999px;
+
+            display: flex;
+            align-items: center;
+            gap: 14px;
+
+            color: var(--text-primary);
+            text-decoration: none;
+
+            font-size: 18px;
+            font-weight: 550;
+        }
+
+        .nav-item:hover {
+            background: var(--surface-soft);
+        }
+
+        .nav-item.active {
+            font-weight: 750;
+        }
+
+        .nav-icon {
+            width: 24px;
+            text-align: center;
+            font-size: 21px;
+        }
+
+        .sidebar-note {
+            margin-top: 28px;
+            padding: 16px;
+
+            border: 1px solid var(--border);
+            border-radius: 16px;
+
+            background: var(--surface-soft);
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* ---------------------------------------------------------
+           Central feed column
+        --------------------------------------------------------- */
+
+        .main-column {
+            min-width: 0;
+            min-height: 100vh;
+
+            border-right: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .feed-header {
+            min-height: 58px;
+            padding: 14px 18px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            position: sticky;
+            top: 0;
+            z-index: 20;
+
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+        }
+
+        .feed-header-title {
             margin: 0;
-            font-size: 26px;
+            font-size: 20px;
+            font-weight: 750;
         }
 
-        .container {
-            max-width: 900px;
-            margin: 40px auto;
-            padding: 0 20px;
+        .feed-header-subtitle {
+            margin: 2px 0 0;
+            color: var(--text-secondary);
+            font-size: 13px;
         }
 
+        .prototype-badge {
+            padding: 5px 10px;
+            border-radius: 999px;
+
+            background: var(--surface-blue);
+            color: #176fa8;
+
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .page-content {
+            min-height: calc(100vh - 58px);
+        }
+
+        /*
+         * Existing templates use .card as their main wrapper.
+         * It is retained so the current templates continue to work.
+         */
         .card {
-            background: white;
-            border-radius: 12px;
+            margin: 0;
             padding: 28px;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-            margin-bottom: 24px;
+
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
         }
+
+        .card>h1:first-child {
+            margin-top: 0;
+        }
+
+        h1,
+        h2,
+        h3 {
+            line-height: 1.25;
+            letter-spacing: -0.3px;
+        }
+
+        h1 {
+            font-size: 30px;
+        }
+
+        h2 {
+            font-size: 22px;
+        }
+
+        h3 {
+            font-size: 18px;
+        }
+
+        p {
+            overflow-wrap: anywhere;
+        }
+
+        /* ---------------------------------------------------------
+           Social post
+        --------------------------------------------------------- */
 
         .post-card {
-            border: 1px solid #d6dce1;
-            border-radius: 12px;
-            padding: 20px;
-            background: #ffffff;
-            margin: 20px 0;
+            margin: 22px 0;
+            padding: 18px;
+
+            border: 1px solid var(--border-strong);
+            border-radius: 18px;
+
+            background: var(--surface);
+            box-shadow: 0 1px 2px rgba(15, 20, 25, 0.03);
         }
 
         .post-author {
-            font-weight: bold;
-            margin-bottom: 10px;
+            margin-bottom: 4px;
+            font-weight: 750;
         }
 
         .post-meta {
-            color: #6b7280;
+            color: var(--text-secondary);
             font-size: 14px;
-            margin-bottom: 14px;
+        }
+
+        .post-card>p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* These classes will be used when task/result templates
+           are upgraded in the next step. */
+
+        .social-post {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .social-post:hover {
+            background: #fcfdfd;
+        }
+
+        .social-post-layout {
+            display: grid;
+            grid-template-columns: 48px minmax(0, 1fr);
+            gap: 12px;
+        }
+
+        .profile-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+
+            display: grid;
+            place-items: center;
+
+            background:
+                linear-gradient(135deg,
+                    #1d9bf0,
+                    #7856ff);
+
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .post-account-line {
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .post-display-name {
+            font-weight: 750;
+        }
+
+        .post-handle,
+        .post-time {
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+
+        .post-body {
+            margin: 8px 0 14px;
+            font-size: 17px;
+            line-height: 1.45;
+            white-space: pre-line;
+        }
+
+        .post-actions {
+            max-width: 440px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            color: var(--text-secondary);
+        }
+
+        .post-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+
+            padding: 6px 8px;
+            border: 0;
+            border-radius: 999px;
+
+            background: transparent;
+            color: inherit;
+            cursor: default;
+            font-size: 14px;
+        }
+
+        .post-action:hover {
+            background: var(--surface-blue);
+            color: var(--primary);
+        }
+
+        /* ---------------------------------------------------------
+           Training status and progress
+        --------------------------------------------------------- */
+
+        .training-status {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface-soft);
+        }
+
+        .status-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .status-labels {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+
+            padding: 5px 10px;
+            border-radius: 999px;
+
+            background: #e8f4fd;
+            color: #176fa8;
+
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .level-tag {
+            background: #f0eefe;
+            color: #5946b2;
+        }
+
+        .score-tag {
+            background: #fff4df;
+            color: #8b5a00;
+        }
+
+        .progress-text {
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .training-progress {
+            display: block;
+
+            width: 100%;
+            height: 6px;
+            margin-top: 11px;
+
+            overflow: hidden;
+            border: none;
+            border-radius: 999px;
+
+            background: #dfe7ec;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .training-progress::-webkit-progress-bar {
+            border-radius: 999px;
+            background: #dfe7ec;
+        }
+
+        .training-progress::-webkit-progress-value {
+            border-radius: 999px;
+            background: var(--primary);
+        }
+
+        .training-progress::-moz-progress-bar {
+            border-radius: 999px;
+            background: var(--primary);
+        }
+
+        /* ---------------------------------------------------------
+           Judgement and form areas
+        --------------------------------------------------------- */
+
+        .analysis-panel {
+            margin: 18px;
+            padding: 20px;
+
+            border: 1px solid var(--border-strong);
+            border-radius: 18px;
+
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        .analysis-panel h1,
+        .analysis-panel h2,
+        .analysis-panel h3 {
+            margin-top: 0;
+        }
+
+        .analysis-introduction {
+            color: var(--text-secondary);
+        }
+
+        .choice-list {
+            display: grid;
+            gap: 10px;
+            margin: 18px 0;
         }
 
         .choice {
-            padding: 10px 0;
+            padding: 0;
+        }
+
+        .choice label {
+            width: 100%;
+            min-height: 50px;
+            padding: 13px 15px;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+
+            background: var(--surface);
+            cursor: pointer;
+            transition:
+                border-color 0.15s ease,
+                background 0.15s ease,
+                transform 0.15s ease;
+        }
+
+        .choice label:hover {
+            border-color: var(--primary);
+            background: var(--surface-blue);
+            transform: translateY(-1px);
+        }
+
+        .choice input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+
+            accent-color: var(--primary);
+            flex: 0 0 auto;
+        }
+
+        .field-group {
+            margin: 20px 0;
+        }
+
+        .field-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 13px;
+
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+
+            background: var(--surface);
+            color: var(--text-primary);
+
+            outline: none;
+        }
+
+        input[type="text"]:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(29, 155, 240, 0.15);
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
         }
 
         .button {
-            display: inline-block;
-            background: #2563eb;
-            color: white;
-            padding: 10px 18px;
-            border-radius: 8px;
-            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+
+            min-height: 44px;
+            padding: 10px 20px;
+
             border: none;
+            border-radius: 999px;
+
+            background: var(--primary);
+            color: #ffffff;
+
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 750;
+
             cursor: pointer;
-            font-size: 16px;
+            transition:
+                background 0.15s ease,
+                transform 0.15s ease;
         }
 
         .button:hover {
-            background: #1d4ed8;
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .button:focus-visible {
+            outline: 3px solid rgba(29, 155, 240, 0.28);
+            outline-offset: 2px;
+        }
+
+        .button-secondary {
+            background: var(--text-primary);
         }
 
         .secondary-link {
             display: inline-block;
             margin-top: 16px;
-            color: #2563eb;
+
+            color: var(--primary);
             text-decoration: none;
+            font-weight: 600;
+        }
+
+        .secondary-link:hover {
+            text-decoration: underline;
+        }
+
+        /* ---------------------------------------------------------
+           Feedback and reflection
+        --------------------------------------------------------- */
+
+        .alert-correct,
+        .alert-incorrect {
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-weight: 750;
         }
 
         .alert-correct {
-            background: #dcfce7;
-            border: 1px solid #86efac;
-            padding: 14px;
-            border-radius: 8px;
-            font-weight: bold;
+            border: 1px solid var(--success-border);
+            background: var(--success-background);
+            color: var(--success-text);
         }
 
         .alert-incorrect {
-            background: #fee2e2;
-            border: 1px solid #fca5a5;
-            padding: 14px;
-            border-radius: 8px;
-            font-weight: bold;
+            border: 1px solid var(--error-border);
+            background: var(--error-background);
+            color: var(--error-text);
         }
 
-        .tag {
-            display: inline-block;
-            background: #e5e7eb;
-            padding: 5px 10px;
-            border-radius: 999px;
-            font-size: 14px;
-            margin-right: 8px;
+        .prompt-box {
+            margin: 20px 0;
+            padding: 17px;
+
+            border: 1px solid #acd6f2;
+            border-radius: 14px;
+
+            background: var(--surface-blue);
         }
 
-        select {
-            padding: 8px;
-            border-radius: 6px;
-            border: 1px solid #cbd5e1;
-            font-size: 15px;
+        .prompt-box h2,
+        .prompt-box h3 {
+            margin-top: 0;
         }
+
+        .feedback-summary {
+            margin: 18px 0;
+            padding: 18px;
+
+            border: 1px solid var(--border-strong);
+            border-radius: 16px;
+
+            background: var(--surface-soft);
+        }
+
+        .completion-heading {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+
+            margin-bottom: 24px;
+        }
+
+        .completion-heading h1 {
+            margin: 0 0 5px;
+        }
+
+        .completion-heading p {
+            margin: 0;
+        }
+
+        .completion-mark {
+            width: 58px;
+            height: 58px;
+            flex: 0 0 auto;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 50%;
+            background: var(--success-background);
+            color: var(--success-text);
+
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .result-item {
+            min-height: 105px;
+            padding: 16px;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+
+            border: 1px solid #acd6f2;
+            border-radius: 13px;
+
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .result-label {
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .result-value {
+            margin-top: 12px;
+            color: var(--text-primary);
+            font-size: 22px;
+        }
+
+        /* ---------------------------------------------------------
+           Home mode cards
+        --------------------------------------------------------- */
+
         .mode-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 18px;
+            grid-template-columns:
+                repeat(auto-fit, minmax(230px, 1fr));
+            gap: 16px;
+
             margin: 24px 0;
         }
 
         .mode-card {
-            border: 1px solid #d6dce1;
-            border-radius: 10px;
             padding: 20px;
-            background: #f8fafc;
+
+            border: 1px solid var(--border-strong);
+            border-radius: 16px;
+
+            background: var(--surface);
+            transition:
+                border-color 0.15s ease,
+                box-shadow 0.15s ease,
+                transform 0.15s ease;
+        }
+
+        .mode-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+            transform: translateY(-2px);
         }
 
         .mode-card h3 {
             margin-top: 0;
         }
 
-        .prompt-box {
-            background: #eff6ff;
-            border: 1px solid #93c5fd;
-            border-radius: 8px;
-            padding: 16px;
-            margin: 20px 0;
+        /* ---------------------------------------------------------
+           Right sidebar
+        --------------------------------------------------------- */
+
+        .right-sidebar {
+            padding: 18px 12px 24px 24px;
         }
 
-        textarea {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-family: inherit;
-            font-size: 15px;
-            resize: vertical;
+        .right-sidebar-inner {
+            position: sticky;
+            top: 18px;
+        }
+
+        .side-panel {
+            margin-bottom: 16px;
+            padding: 17px;
+
+            border-radius: 16px;
+            background: var(--surface-soft);
+        }
+
+        .side-panel h2 {
+            margin: 0 0 12px;
+            font-size: 18px;
+        }
+
+        .side-panel p,
+        .side-panel li {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .side-panel ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .side-panel li+li {
+            margin-top: 8px;
+        }
+
+        .research-note {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* ---------------------------------------------------------
+           Mobile elements
+        --------------------------------------------------------- */
+
+        .mobile-topbar,
+        .mobile-bottom-navigation {
+            display: none;
+        }
+
+        @media (max-width: 1080px) {
+            .app-layout {
+                max-width: 900px;
+                grid-template-columns:
+                    220px minmax(0, 680px);
+            }
+
+            .right-sidebar {
+                display: none;
+            }
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding-bottom: 100px;
+            }
+
+            .app-layout {
+                display: block;
+                max-width: none;
+            }
+
+            .left-sidebar {
+                display: none;
+            }
+
+            .main-column {
+                min-height: 100vh;
+                border: none;
+            }
+
+            .feed-header {
+                display: none;
+            }
+
+            .mobile-topbar {
+                min-height: 54px;
+                padding: 10px 16px;
+
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+
+                position: sticky;
+                top: 0;
+                z-index: 30;
+
+                border-bottom: 1px solid var(--border);
+                background: rgba(255, 255, 255, 0.95);
+                backdrop-filter: blur(12px);
+            }
+
+            .mobile-brand {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+
+                color: var(--text-primary);
+                text-decoration: none;
+                font-weight: 750;
+            }
+
+            .mobile-brand .brand-mark {
+                width: 34px;
+                height: 34px;
+                font-size: 17px;
+            }
+
+            .mobile-bottom-navigation {
+                height: 62px;
+
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 40;
+
+                border-top: 1px solid var(--border);
+                background: rgba(255, 255, 255, 0.97);
+                backdrop-filter: blur(12px);
+            }
+
+            .mobile-nav-item {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 2px;
+
+                color: var(--text-secondary);
+                text-decoration: none;
+                font-size: 11px;
+            }
+
+            .mobile-nav-icon {
+                font-size: 20px;
+                line-height: 1;
+            }
+
+            .card {
+                padding: 22px 16px;
+            }
+
+            .analysis-panel {
+                margin: 14px 12px;
+                padding: 17px;
+            }
+
+            .social-post {
+                padding: 15px 14px;
+            }
+
+            .social-post-layout {
+                grid-template-columns: 42px minmax(0, 1fr);
+                gap: 10px;
+            }
+
+            .profile-avatar {
+                width: 42px;
+                height: 42px;
+                font-size: 17px;
+            }
+
+            .post-body {
+                font-size: 16px;
+            }
+
+            .post-actions {
+                max-width: none;
+            }
+
+            .post-action-count {
+                display: none;
+            }
+
+            .mode-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            h2 {
+                font-size: 21px;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-item {
+                min-height: 88px;
+            }
+
+            .completion-heading {
+                align-items: flex-start;
+            }
+
+            .completion-mark {
+                width: 48px;
+                height: 48px;
+                font-size: 23px;
+            }
+        }
+
+        @media (max-width: 430px) {
+            .card {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .analysis-panel {
+                margin-left: 10px;
+                margin-right: 10px;
+            }
+
+            .post-action {
+                padding-left: 5px;
+                padding-right: 5px;
+            }
         }
     </style>
 </head>
-<body>
-    <header class="header">
-        <h1>Misinformation Training Game</h1>
-    </header>
 
-    <main class="container">
-        {% block content %}
-        {% endblock %}
-    </main>
+<body>
+    <div class="app-layout">
+
+        <aside class="left-sidebar">
+            <a class="brand-link" href="{% url 'home' %}">
+                <span class="brand-mark">M</span>
+                <span class="brand-name">MisinfoLab</span>
+            </a>
+
+            <nav class="side-navigation" aria-label="Primary navigation">
+                <a class="nav-item active" href="{% url 'home' %}">
+                    <span class="nav-icon">⌂</span>
+                    <span>Home</span>
+                </a>
+
+                <a class="nav-item" href="{% url 'home' %}">
+                    <span class="nav-icon">▤</span>
+                    <span>Training feed</span>
+                </a>
+
+                <a class="nav-item" href="{% url 'home' %}">
+                    <span class="nav-icon">◎</span>
+                    <span>Study information</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-note">
+                <strong>Research prototype</strong>
+
+                <p>
+                    This system supports training on misinformation
+                    techniques and cues in social-media-style content.
+                </p>
+            </div>
+        </aside>
+
+        <main class="main-column">
+
+            <div class="mobile-topbar">
+                <a class="mobile-brand" href="{% url 'home' %}">
+                    <span class="brand-mark">M</span>
+                    <span>MisinfoLab</span>
+                </a>
+
+                <span class="prototype-badge">
+                    Prototype
+                </span>
+            </div>
+
+            <header class="feed-header">
+                <div>
+                    <h1 class="feed-header-title">
+                        Training Feed
+                    </h1>
+
+                    <p class="feed-header-subtitle">
+                        Recognise misinformation techniques and cues
+                    </p>
+                </div>
+
+                <span class="prototype-badge">
+                    Research prototype
+                </span>
+            </header>
+
+            <section class="page-content">
+                {% block content %}
+                {% endblock %}
+            </section>
+        </main>
+
+        <aside class="right-sidebar">
+            <div class="right-sidebar-inner">
+
+                <section class="side-panel">
+                    <h2>Training focus</h2>
+
+                    <ul>
+                        <li>
+                            Examine the source and account identity.
+                        </li>
+
+                        <li>
+                            Look for evidence and verifiable details.
+                        </li>
+
+                        <li>
+                            Notice emotional or manipulative language.
+                        </li>
+
+                        <li>
+                            Record confidence and reflection.
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="side-panel">
+                    <h2>About this prototype</h2>
+
+                    <p>
+                        Posts shown here are simulated training items
+                        created for research and educational purposes.
+                    </p>
+
+                    <p class="research-note">
+                        Do not enter a real name or email address as
+                        your participant ID.
+                    </p>
+                </section>
+
+            </div>
+        </aside>
+    </div>
+
+    <nav class="mobile-bottom-navigation" aria-label="Mobile navigation">
+        <a class="mobile-nav-item" href="{% url 'home' %}">
+            <span class="mobile-nav-icon">⌂</span>
+            <span>Home</span>
+        </a>
+
+        <a class="mobile-nav-item" href="{% url 'home' %}">
+            <span class="mobile-nav-icon">▤</span>
+            <span>Training</span>
+        </a>
+
+        <a class="mobile-nav-item" href="{% url 'home' %}">
+            <span class="mobile-nav-icon">◎</span>
+            <span>About</span>
+        </a>
+    </nav>
 </body>
+
 </html>

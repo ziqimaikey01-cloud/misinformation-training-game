@@ -1,116 +1,267 @@
 {% extends "game/base.html" %}
 
-{% block title %}Training Task{% endblock %}
+{% block title %}
+{% if is_reflection_mode %}
+Reflection Training
+{% else %}
+Feedback Training
+{% endif %}
+{% endblock %}
 
 {% block content %}
-<div class="card">
-    {% if is_reflection_mode %}
-        <h1>Reflection-Prompted Training</h1>
-        <p><span class="tag">Reflection mode</span></p>
-    {% else %}
-        <h1>Feedback-Based Training</h1>
-        <p><span class="tag">Feedback mode</span></p>
-    {% endif %}
-    <p class="post-meta">
-        {{ task.get_difficulty_display }}
-        ·
-        Question {{ current_number }} of {{ total_items }}
-    </p>
-    
-    <p>
-        Read the social-media-style post below and identify the most visible
-        misinformation technique or cue.
-    </p>
 
-    <div class="post-card">
-        <div class="post-author">{{ task.author }}</div>
-        <div class="post-meta">Social media post · Training item</div>
-        <p>{{ task.content }}</p>
+<!-- Training progress and condition information -->
+<section class="training-status">
+    <div class="status-row">
+
+        <div class="status-labels">
+            {% if is_reflection_mode %}
+            <span class="tag">
+                Reflection mode
+            </span>
+
+            <span class="tag level-tag">
+                Adaptive route active
+            </span>
+
+            <span class="tag score-tag">
+                Results hidden
+            </span>
+            {% else %}
+            <span class="tag">
+                Feedback mode
+            </span>
+
+            <span class="tag level-tag">
+                Participant level: {{ current_level }}
+            </span>
+
+            <span class="tag score-tag">
+                Score: {{ current_score }}
+            </span>
+            {% endif %}
+        </div>
+
+        <span class="progress-text">
+            Question {{ current_number }} of {{ total_items }}
+        </span>
     </div>
 
-    {% if error %}
-        <p class="alert-incorrect">{{ error }}</p>
+    <progress class="training-progress" value="{{ current_number }}" max="{{ total_items }}"
+        aria-label="Training progress">
+        Question {{ current_number }} of {{ total_items }}
+    </progress>
+</section>
+
+
+<!-- Simulated social-media post -->
+<article class="social-post">
+    <div class="social-post-layout">
+
+        <div class="profile-avatar" aria-hidden="true">
+            {{ task.author|first }}
+        </div>
+
+        <div>
+            <div class="post-account-line">
+                <span class="post-display-name">
+                    {{ task.author }}
+                </span>
+
+                <span class="post-handle">
+                    @{{ task.author|slugify }}
+                </span>
+
+                <span class="post-time">
+                    · 2h
+                </span>
+            </div>
+
+            <div class="post-body">
+                {{ task.content }}
+            </div>
+
+            <div class="post-actions" aria-label="Simulated social-media actions">
+                <span class="post-action">
+                    <span aria-hidden="true">◯</span>
+                    <span class="post-action-count">
+                        Reply
+                    </span>
+                </span>
+
+                <span class="post-action">
+                    <span aria-hidden="true">↻</span>
+                    <span class="post-action-count">
+                        Repost
+                    </span>
+                </span>
+
+                <span class="post-action">
+                    <span aria-hidden="true">♡</span>
+                    <span class="post-action-count">
+                        Like
+                    </span>
+                </span>
+
+                <span class="post-action">
+                    <span aria-hidden="true">⇧</span>
+                    <span class="post-action-count">
+                        Share
+                    </span>
+                </span>
+            </div>
+        </div>
+    </div>
+</article>
+
+
+<!-- Judgement and reflection area -->
+<section class="analysis-panel">
+
+    {% if is_reflection_mode %}
+    <h1>Reflect on this post</h1>
+
+    <p class="analysis-introduction">
+        Examine the account, evidence and language before
+        making your judgement.
+    </p>
+    {% else %}
+    <h1>Analyse this post</h1>
+
+    <p class="analysis-introduction">
+        Identify the most visible misinformation technique
+        or cue. Immediate feedback will be shown after submission.
+    </p>
     {% endif %}
+
+
+    {% if error %}
+    <p class="alert-incorrect">
+        {{ error }}
+    </p>
+    {% endif %}
+
 
     <form method="post">
         {% csrf_token %}
+
         <input type="hidden" name="item_id" value="{{ task.id }}">
 
-        {% if is_reflection_mode %}
-            <div class="prompt-box">
-                <h3>Reflection prompt</h3>
-
-                <p>Before making your judgement, consider:</p>
-
-                <ul>
-                    <li>Who is presenting this information?</li>
-                    <li>What evidence is provided?</li>
-                    <li>What kind of language is being used?</li>
-                    <li>Does the post pressure the reader to react or share?</li>
-                </ul>
-            </div>
-        {% endif %}
-
-        <h2>Your judgement</h2>
-
-        <p>
-            Which misinformation technique or cue is most visible
-            in this post?
-        </p>
-
-        {% for choice in choices %}
-            <div class="choice">
-                <label>
-                    <input
-                        type="radio"
-                        name="answer"
-                        value="{{ choice }}"
-                        required
-                    >
-                    {{ choice }}
-                </label>
-            </div>
-        {% endfor %}
-
-        <p>How confident are you?</p>
-
-        <select name="confidence" required>
-            <option value="">Select confidence</option>
-            <option value="1">1 - Not confident</option>
-            <option value="2">2</option>
-            <option value="3">3 - Neutral</option>
-            <option value="4">4</option>
-            <option value="5">5 - Very confident</option>
-        </select>
 
         {% if is_reflection_mode %}
-            <div class="prompt-box">
-                <label for="reflection_text">
-                    <strong>
-                        Briefly explain which details influenced your answer:
-                    </strong>
-                </label>
+        <div class="prompt-box">
+            <h2>Reflection prompt</h2>
 
-                <p>
-                    <textarea
-                        id="reflection_text"
-                        name="reflection_text"
-                        rows="4"
-                        required
-                    ></textarea>
-                </p>
-            </div>
+            <p>
+                Before answering, consider the following:
+            </p>
+
+            <ul>
+                <li>
+                    Who appears to be presenting the information?
+                </li>
+
+                <li>
+                    Can the source or account identity be verified?
+                </li>
+
+                <li>
+                    What evidence or supporting detail is provided?
+                </li>
+
+                <li>
+                    Does the language encourage an emotional or
+                    immediate reaction?
+                </li>
+            </ul>
+        </div>
         {% endif %}
+
+
+        <div class="field-group">
+            <span class="field-label">
+                Which misinformation technique or cue is most
+                visible in this post?
+            </span>
+
+            <div class="choice-list">
+                {% for choice in choices %}
+                <div class="choice">
+                    <label>
+                        <input type="radio" name="answer" value="{{ choice }}" required>
+
+                        <span>
+                            {{ choice }}
+                        </span>
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+
+        <div class="field-group">
+            <label class="field-label" for="confidence">
+                How confident are you?
+            </label>
+
+            <select id="confidence" name="confidence" required>
+                <option value="">
+                    Select a confidence rating
+                </option>
+
+                <option value="1">
+                    1 — Not confident
+                </option>
+
+                <option value="2">
+                    2 — Slightly confident
+                </option>
+
+                <option value="3">
+                    3 — Moderately confident
+                </option>
+
+                <option value="4">
+                    4 — Confident
+                </option>
+
+                <option value="5">
+                    5 — Very confident
+                </option>
+            </select>
+        </div>
+
+
+        {% if is_reflection_mode %}
+        <div class="field-group">
+            <label class="field-label" for="reflection_text">
+                Briefly explain which details influenced
+                your judgement.
+            </label>
+
+            <textarea id="reflection_text" name="reflection_text" rows="5"
+                placeholder="For example: I considered the account identity, evidence and wording used in the post."
+                required></textarea>
+        </div>
+        {% endif %}
+
 
         <p>
             <button class="button" type="submit">
-                Submit Answer
+                {% if is_reflection_mode %}
+                Record judgement and reflection
+                {% else %}
+                Submit judgement
+                {% endif %}
             </button>
         </p>
     </form>
 
+
     <a class="secondary-link" href="{% url 'home' %}">
-        Back to home
+        Leave training and return home
     </a>
-</div>
+</section>
+
 {% endblock %}

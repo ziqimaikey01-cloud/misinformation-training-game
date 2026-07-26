@@ -1,39 +1,128 @@
 {% extends "game/base.html" %}
 
-{% block title %}Training Completed{% endblock %}
+{% block title %}
+    Training Completed
+{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h1>Training Completed</h1>
 
-    <p>
-        You have completed all {{ total_items }} training items
-        in <strong>{{ mode_label }}</strong>.
-    </p>
+<!-- Completed progress -->
+<section class="training-status">
+    <div class="status-row">
 
-    <p>
-        Your answers, confidence ratings and interaction data
-        have been recorded.
-    </p>
-    
+        <div class="status-labels">
+            <span class="tag">
+                {{ mode_label }}
+            </span>
+
+            <span class="tag level-tag">
+                Session complete
+            </span>
+
+            <span class="tag score-tag">
+                Results available
+            </span>
+        </div>
+
+        <span class="progress-text">
+            {{ total_items }} of {{ total_items }} posts completed
+        </span>
+    </div>
+
+    <progress
+        class="training-progress"
+        value="{{ total_items }}"
+        max="{{ total_items }}"
+        aria-label="Completed training progress"
+    >
+        {{ total_items }} of {{ total_items }} posts completed
+    </progress>
+</section>
+
+
+<section class="analysis-panel">
+
+    <div class="completion-heading">
+        <div
+            class="completion-mark"
+            aria-hidden="true"
+        >
+            ✓
+        </div>
+
+        <div>
+            <h1>Training completed</h1>
+
+            <p class="analysis-introduction">
+                You have completed all {{ total_items }} posts in
+                <strong>{{ mode_label }}</strong>.
+            </p>
+        </div>
+    </div>
+
+
     <div class="prompt-box">
-        <h2>Final result</h2>
+        <h2>Your final result</h2>
+
+        <div class="result-grid">
+
+            <div class="result-item">
+                <span class="result-label">
+                    Final score
+                </span>
+
+                <strong class="result-value">
+                    {{ current_score }}
+                </strong>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">
+                    Final participant level
+                </span>
+
+                <strong class="result-value">
+                    Level {{ current_level }}
+                </strong>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">
+                    Posts completed
+                </span>
+
+                <strong class="result-value">
+                    {{ total_items }}
+                </strong>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="feedback-summary">
+        <h2>Session recorded</h2>
 
         <p>
-            Final score:
-            <strong>{{ current_score }}</strong>
+            Your judgements, confidence ratings, training mode,
+            adaptive progression and interaction data have been saved.
         </p>
 
         <p>
-            Final level:
-            <strong>Level {{ current_level }}</strong>
+            Written reflections have also been recorded where
+            applicable.
         </p>
     </div>
 
+
     <p>
-        <a class="button" href="{% url 'home' %}">
-            Back to home
+        <a
+            class="button"
+            href="{% url 'home' %}"
+        >
+            Return to home
         </a>
     </p>
-</div>
+</section>
+
 {% endblock %}

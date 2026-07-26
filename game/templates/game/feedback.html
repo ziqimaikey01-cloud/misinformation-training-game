@@ -1,47 +1,149 @@
 {% extends "game/base.html" %}
 
-{% block title %}Feedback{% endblock %}
+{% block title %}
+    Immediate Feedback
+{% endblock %}
 
 {% block content %}
-<div class="card">
-    <h1>Feedback</h1>
 
-    <p class="post-meta">
-        Question {{ current_number }} of {{ total_items }}
-    </p>
+<!-- Feedback-mode progress -->
+<section class="training-status">
+    <div class="status-row">
 
-    <div class="post-card">
-        <div class="post-author">{{ task.author }}</div>
-        <div class="post-meta">Social media post · Training item</div>
-        <p>{{ task.content }}</p>
+        <div class="status-labels">
+            <span class="tag">
+                Feedback mode
+            </span>
+
+            <span class="tag level-tag">
+                Participant level: {{ level_after }}
+            </span>
+
+            <span class="tag score-tag">
+                Score: {{ score_after }}
+            </span>
+        </div>
+
+        <span class="progress-text">
+            Question {{ current_number }} of {{ total_items }}
+        </span>
     </div>
 
-    <h2>Your answer</h2>
-    <p>You selected: <strong>{{ selected_answer }}</strong></p>
-    <p>Your confidence: <strong>{{ confidence }}</strong></p>
+    <progress
+        class="training-progress"
+        value="{{ current_number }}"
+        max="{{ total_items }}"
+        aria-label="Training progress"
+    >
+        Question {{ current_number }} of {{ total_items }}
+    </progress>
+</section>
+
+
+<!-- The social-media post that was judged -->
+<article class="social-post">
+    <div class="social-post-layout">
+
+        <div
+            class="profile-avatar"
+            aria-hidden="true"
+        >
+            {{ task.author|first }}
+        </div>
+
+        <div>
+            <div class="post-account-line">
+                <span class="post-display-name">
+                    {{ task.author }}
+                </span>
+
+                <span class="post-handle">
+                    @{{ task.author|slugify }}
+                </span>
+
+                <span class="post-time">
+                    · 2h
+                </span>
+            </div>
+
+            <div class="post-body">
+                {{ task.content }}
+            </div>
+
+            <div
+                class="post-actions"
+                aria-label="Simulated social-media actions"
+            >
+                <span class="post-action">
+                    <span aria-hidden="true">◯</span>
+                    <span class="post-action-count">Reply</span>
+                </span>
+
+                <span class="post-action">
+                    <span aria-hidden="true">↻</span>
+                    <span class="post-action-count">Repost</span>
+                </span>
+
+                <span class="post-action">
+                    <span aria-hidden="true">♡</span>
+                    <span class="post-action-count">Like</span>
+                </span>
+
+                <span class="post-action">
+                    <span aria-hidden="true">⇧</span>
+                    <span class="post-action-count">Share</span>
+                </span>
+            </div>
+        </div>
+    </div>
+</article>
+
+
+<!-- Immediate feedback -->
+<section class="analysis-panel">
+
+    <h1>Feedback on your judgement</h1>
+
+    <div class="feedback-summary">
+        <p>
+            Your answer:
+            <strong>{{ selected_answer }}</strong>
+        </p>
+
+        <p>
+            Confidence:
+            <strong>{{ confidence }} out of 5</strong>
+        </p>
+    </div>
+
 
     {% if is_correct %}
-    <p class="alert-correct">Correct.</p>
+        <div class="alert-correct">
+            Correct — you identified the main technique or cue.
+        </div>
     {% else %}
-    <p class="alert-incorrect">Not quite.</p>
+        <div class="alert-incorrect">
+            Not quite — review the explanation below.
+        </div>
     {% endif %}
+
+
     <div class="prompt-box">
-        <h2>Score and level</h2>
-
-        {% if score_awarded %}
-        <p>
-            Points earned:
-            <strong>+{{ score_awarded }}</strong>
-        </p>
-        {% else %}
-        <p>
-            Points earned:
-            <strong>0</strong>
-        </p>
-        {% endif %}
+        <h2>Score and level update</h2>
 
         <p>
-            Level:
+            Points earned:
+            <strong>
+                {% if score_awarded %}
+                    +{{ score_awarded }}
+                {% else %}
+                    0
+                {% endif %}
+            </strong>
+        </p>
+
+        <p>
+            Participant level:
             <strong>
                 Level {{ level_before }}
                 &rarr;
@@ -55,22 +157,46 @@
         </p>
     </div>
 
-    <h2>Explanation</h2>
-    <p>Correct answer: <strong>{{ task.correct_answer }}</strong></p>
-    <p>{{ task.explanation }}</p>
+
+    <div class="feedback-summary">
+        <h2>Why this answer?</h2>
+
+        <p>
+            Correct answer:
+            <strong>{{ task.correct_answer }}</strong>
+        </p>
+
+        <p>
+            {{ task.explanation }}
+        </p>
+    </div>
+
 
     <p>
         {% if next_item %}
-        <a class="button" href="{% url 'task' mode=mode %}?item={{ next_item.id }}">
-            Next question
-        </a>
+            <a
+                class="button"
+                href="{% url 'task' mode=mode %}"
+            >
+                Continue to next post
+            </a>
         {% else %}
-        <a class="button" href="{% url 'training_complete' mode=mode %}">
-            Finish training
-        </a>
+            <a
+                class="button"
+                href="{% url 'training_complete' mode=mode %}"
+            >
+                Finish training
+            </a>
         {% endif %}
     </p>
 
-    <a class="secondary-link" href="{% url 'home' %}">Back to home</a>
-</div>
+
+    <a
+        class="secondary-link"
+        href="{% url 'home' %}"
+    >
+        Leave training and return home
+    </a>
+</section>
+
 {% endblock %}
