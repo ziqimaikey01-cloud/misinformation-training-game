@@ -1,7 +1,7 @@
 {% extends "game/base.html" %}
 
 {% block title %}
-    Training Completed
+Training Completed
 {% endblock %}
 
 {% block content %}
@@ -29,12 +29,8 @@
         </span>
     </div>
 
-    <progress
-        class="training-progress"
-        value="{{ total_items }}"
-        max="{{ total_items }}"
-        aria-label="Completed training progress"
-    >
+    <progress class="training-progress" value="{{ total_items }}" max="{{ total_items }}"
+        aria-label="Completed training progress">
         {{ total_items }} of {{ total_items }} posts completed
     </progress>
 </section>
@@ -43,10 +39,7 @@
 <section class="analysis-panel">
 
     <div class="completion-heading">
-        <div
-            class="completion-mark"
-            aria-hidden="true"
-        >
+        <div class="completion-mark" aria-hidden="true">
             ✓
         </div>
 
@@ -114,12 +107,126 @@
         </p>
     </div>
 
+    {% if mode == "reflection" and review_items %}
+
+    <section class="session-review">
+
+        <div class="review-heading">
+            <h2>Post-session review</h2>
+
+            <p>
+                Immediate results were hidden during the training.
+                You can now review the correct answers and
+                explanations for this session.
+            </p>
+        </div>
+
+
+        <div class="review-list">
+
+            {% for item in review_items %}
+
+            <details class="review-item" {% if not item.is_correct %}open{% endif %}>
+                <summary>
+                    <span>
+                        Post {{ item.number }}
+                        ·
+                        {{ item.post_author }}
+                    </span>
+
+                    {% if item.is_correct %}
+                    <span class="
+                                    review-status
+                                    review-status-correct
+                                ">
+                        Correct
+                    </span>
+                    {% else %}
+                    <span class="
+                                    review-status
+                                    review-status-incorrect
+                                ">
+                        Review needed
+                    </span>
+                    {% endif %}
+                </summary>
+
+
+                <div class="review-content">
+
+                    <p class="review-post">
+                        {{ item.post_content }}
+                    </p>
+
+
+                    <div class="review-answer-grid">
+
+                        <div class="review-answer-box">
+                            <span class="review-label">
+                                Your answer
+                            </span>
+
+                            <strong>
+                                {{ item.selected_answer }}
+                            </strong>
+                        </div>
+
+
+                        <div class="review-answer-box">
+                            <span class="review-label">
+                                Correct answer
+                            </span>
+
+                            <strong>
+                                {{ item.correct_answer }}
+                            </strong>
+                        </div>
+
+
+                        <div class="review-answer-box">
+                            <span class="review-label">
+                                Confidence
+                            </span>
+
+                            <strong>
+                                {{ item.confidence }} out of 5
+                            </strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="review-explanation">
+                        <h3>Explanation</h3>
+
+                        <p>
+                            {{ item.explanation }}
+                        </p>
+                    </div>
+
+
+                    {% if item.reflection_text %}
+                    <div class="review-reflection">
+                        <h3>Your reflection</h3>
+
+                        <p>
+                            {{ item.reflection_text|linebreaksbr }}
+                        </p>
+                    </div>
+                    {% endif %}
+
+                </div>
+            </details>
+
+            {% endfor %}
+
+        </div>
+    </section>
+
+    {% endif %}
 
     <p>
-        <a
-            class="button"
-            href="{% url 'home' %}"
-        >
+        <a class="button" href="{% url 'home' %}">
             Return to home
         </a>
     </p>

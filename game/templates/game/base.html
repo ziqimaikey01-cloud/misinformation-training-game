@@ -764,6 +764,136 @@
             font-size: 22px;
         }
 
+        .session-review {
+            margin-top: 26px;
+        }
+
+        .review-heading {
+            margin-bottom: 16px;
+        }
+
+        .review-heading h2 {
+            margin: 0 0 7px;
+        }
+
+        .review-heading p {
+            margin: 0;
+            color: var(--text-secondary);
+        }
+
+        .review-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .review-item {
+            overflow: hidden;
+
+            border: 1px solid var(--border-strong);
+            border-radius: 15px;
+
+            background: var(--surface);
+        }
+
+        .review-item summary {
+            min-height: 58px;
+            padding: 14px 16px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+
+            cursor: pointer;
+            font-weight: 750;
+
+            background: var(--surface-soft);
+        }
+
+        .review-item summary:hover {
+            background: #f0f4f6;
+        }
+
+        .review-status {
+            flex: 0 0 auto;
+
+            padding: 4px 9px;
+            border-radius: 999px;
+
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        .review-status-correct {
+            background: var(--success-background);
+            color: var(--success-text);
+        }
+
+        .review-status-incorrect {
+            background: var(--error-background);
+            color: var(--error-text);
+        }
+
+        .review-content {
+            padding: 18px;
+            border-top: 1px solid var(--border);
+        }
+
+        .review-post {
+            margin: 0 0 17px;
+            padding: 15px;
+
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+
+            background: var(--surface-soft);
+        }
+
+        .review-answer-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+            gap: 10px;
+
+            margin-bottom: 18px;
+        }
+
+        .review-answer-box {
+            padding: 13px;
+
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+
+            border: 1px solid var(--border-strong);
+            border-radius: 11px;
+        }
+
+        .review-label {
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .review-explanation,
+        .review-reflection {
+            margin-top: 14px;
+            padding: 15px;
+
+            border-radius: 12px;
+            background: var(--surface-soft);
+        }
+
+        .review-explanation h3,
+        .review-reflection h3 {
+            margin: 0 0 8px;
+        }
+
+        .review-explanation p,
+        .review-reflection p {
+            margin: 0;
+        }
+
         /* ---------------------------------------------------------
            Home mode cards
         --------------------------------------------------------- */
@@ -1021,6 +1151,18 @@
                 width: 48px;
                 height: 48px;
                 font-size: 23px;
+            }
+
+            .review-answer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .review-item summary {
+                align-items: flex-start;
+            }
+
+            .review-content {
+                padding: 15px;
             }
         }
 

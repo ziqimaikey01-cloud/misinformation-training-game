@@ -404,6 +404,56 @@ def training_complete(request, mode):
         else "Reflection-prompted mode"
     )
 
+    review_items = []
+
+    if mode == "reflection":
+        attempts = list(
+            TrainingAttempt.objects.filter(
+                participant_id=participant_id,
+                session_id=session_id,
+                training_mode=mode,
+            ).order_by("submitted_at")
+        )
+
+        training_items_by_id = TrainingItem.objects.in_bulk(
+            [
+                attempt.task_id
+                for attempt in attempts
+            ]
+        )
+
+        for number, attempt in enumerate(
+            attempts,
+            start=1,
+        ):
+            training_item = training_items_by_id.get(
+                attempt.task_id
+            )
+
+            review_items.append(
+                {
+                    "number": number,
+                    "post_author": attempt.post_author,
+                    "post_content": attempt.post_content,
+                    "selected_answer": (
+                        attempt.selected_answer
+                    ),
+                    "correct_answer": (
+                        attempt.correct_answer
+                    ),
+                    "is_correct": attempt.is_correct,
+                    "confidence": attempt.confidence,
+                    "reflection_text": (
+                        attempt.reflection_text
+                    ),
+                    "explanation": (
+                        training_item.explanation
+                        if training_item
+                        else "Explanation unavailable."
+                    ),
+                }
+            )
+
     return render(
         request,
         "game/training_complete.html",
@@ -414,6 +464,7 @@ def training_complete(request, mode):
             "participant_id": participant_id,
             "current_level": current_level,
             "current_score": current_score,
+            "review_items": review_items,
         },
     )
 
