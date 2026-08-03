@@ -110,3 +110,178 @@ class TrainingAttempt(models.Model):
             f"Task {self.task_id} - Level {self.item_difficulty} - "
             f"{self.selected_answer} - {result}"
         )
+
+class FeedScenario(models.Model):
+    """A complete simulated social-media feed."""
+
+    title = models.CharField(
+        max_length=150,
+    )
+
+    description = models.TextField(
+        blank=True,
+    )
+
+    display_order = models.PositiveIntegerField(
+        default=1,
+    )
+
+    is_active = models.BooleanField(
+        default=True,
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        ordering = [
+            "display_order",
+            "id",
+        ]
+
+    def __str__(self):
+        return self.title
+
+
+class FeedPost(models.Model):
+    """A single post within a simulated feed."""
+
+    scenario = models.ForeignKey(
+        FeedScenario,
+        on_delete=models.CASCADE,
+        related_name="posts",
+    )
+
+    code = models.CharField(
+        max_length=20,
+    )
+
+    author = models.CharField(
+        max_length=100,
+    )
+
+    handle = models.CharField(
+        max_length=100,
+        blank=True,
+    )
+
+    content = models.TextField()
+
+    is_misinformation = models.BooleanField(
+        default=False,
+    )
+
+    technique = models.CharField(
+        max_length=100,
+        blank=True,
+    )
+
+    explanation = models.TextField()
+
+    display_order = models.PositiveIntegerField(
+        default=1,
+    )
+
+    is_active = models.BooleanField(
+        default=True,
+    )
+
+    class Meta:
+        ordering = [
+            "display_order",
+            "id",
+        ]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    "scenario",
+                    "code",
+                ],
+                name=(
+                    "unique_feed_post_code_"
+                    "per_scenario"
+                ),
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.code} - "
+            f"{self.author}"
+        )
+
+# stage 2: judgement attempts for feed posts
+class FeedAttempt(models.Model):
+    """A participant judgement for one feed post."""
+
+    CONFIDENCE_CHOICES = [
+        (1, "1 - Very uncertain"),
+        (2, "2 - Uncertain"),
+        (3, "3 - Moderately certain"),
+        (4, "4 - Certain"),
+        (5, "5 - Very certain"),
+    ]
+
+    participant_id = models.CharField(
+        max_length=100,
+        db_index=True,
+    )
+
+    session_id = models.UUIDField(
+        db_index=True,
+    )
+
+    scenario = models.ForeignKey(
+        FeedScenario,
+        on_delete=models.PROTECT,
+        related_name="attempts",
+    )
+
+    post = models.ForeignKey(
+        FeedPost,
+        on_delete=models.PROTECT,
+        related_name="attempts",
+    )
+
+    selected_as_misinformation = (
+        models.BooleanField()
+    )
+
+    is_correct = models.BooleanField()
+
+    confidence = models.PositiveSmallIntegerField(
+        choices=CONFIDENCE_CHOICES,
+        null=True,
+        blank=True,
+    )
+
+    submitted_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        ordering = [
+            "submitted_at",
+            "post__display_order",
+        ]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    "session_id",
+                    "post",
+                ],
+                name=(
+                    "unique_feed_attempt_"
+                    "per_session_post"
+                ),
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.participant_id} - "
+            f"{self.post.code}"
+        )

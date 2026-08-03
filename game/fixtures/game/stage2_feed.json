@@ -1,0 +1,173 @@
+[
+    {
+        "model": "game.feedscenario",
+        "pk": 1,
+        "fields": {
+            "title": "Campus and Student Life Feed",
+            "description": "A simulated social-media feed containing a mixture of reliable and misleading posts.",
+            "display_order": 1,
+            "is_active": true,
+            "created_at": "2026-08-03T09:00:00Z"
+        }
+    },
+    {
+        "model": "game.feedpost",
+        "pk": 1,
+        "fields": {
+            "scenario": 1,
+            "code": "FP001",
+            "author": "Campus Health Watch",
+            "handle": "@campushealthwatch",
+            "content": "Doctors do not want students to know this one simple drink that removes stress overnight. Share this before the university deletes it.",
+            "is_misinformation": true,
+            "technique": "Conspiracy framing",
+            "explanation": "The post suggests that doctors and the university are hiding a simple cure without providing verifiable evidence.",
+            "display_order": 1,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.feedpost",
+        "pk": 2,
+        "fields": {
+            "scenario": 1,
+            "code": "FP002",
+            "author": "Student Services",
+            "handle": "@studentservices",
+            "content": "The student support desk will close at 4 p.m. on Friday for staff training. Normal opening hours will resume on Monday.",
+            "is_misinformation": false,
+            "technique": "",
+            "explanation": "The post gives a specific service update without sensational language, unsupported claims or manipulative framing.",
+            "display_order": 2,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.feedpost",
+        "pk": 3,
+        "fields": {
+            "scenario": 1,
+            "code": "FP003",
+            "author": "University Security Team",
+            "handle": "@university_security_help",
+            "content": "Your university account will be permanently deleted today. Reply with your password immediately so that we can verify your identity.",
+            "is_misinformation": true,
+            "technique": "Impersonation",
+            "explanation": "The account imitates an official security service and asks users to disclose sensitive information.",
+            "display_order": 3,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.feedpost",
+        "pk": 4,
+        "fields": {
+            "scenario": 1,
+            "code": "FP004",
+            "author": "City Weather Updates",
+            "handle": "@cityweatherupdates",
+            "content": "Light rain is expected this afternoon, with stronger winds developing during the evening. Travellers should check local transport updates.",
+            "is_misinformation": false,
+            "technique": "",
+            "explanation": "The post uses measured language and gives practical advice without exaggeration or unsupported accusations.",
+            "display_order": 4,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.feedpost",
+        "pk": 5,
+        "fields": {
+            "scenario": 1,
+            "code": "FP005",
+            "author": "Student Truth Network",
+            "handle": "@studenttruthnetwork",
+            "content": "SHOCKING: The new library rules prove that the university wants to control everything students read. You will not believe what happens next.",
+            "is_misinformation": true,
+            "technique": "Clickbait language",
+            "explanation": "The post uses exaggerated and emotionally loaded wording to attract attention without providing evidence.",
+            "display_order": 5,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.feedpost",
+        "pk": 6,
+        "fields": {
+            "scenario": 1,
+            "code": "FP006",
+            "author": "Campus Library",
+            "handle": "@campuslibrary",
+            "content": "The second-floor study area will be unavailable from 10 a.m. to 1 p.m. on Wednesday while electrical work is completed.",
+            "is_misinformation": false,
+            "technique": "",
+            "explanation": "The post provides a limited, specific and plausible operational update without manipulative cues.",
+            "display_order": 6,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.feedpost",
+        "pk": 7,
+        "fields": {
+            "scenario": 1,
+            "code": "FP007",
+            "author": "Independent Campus Research",
+            "handle": "@campusresearchdaily",
+            "content": "A secret report proves that most students who attend morning lectures receive higher final grades. Experts say the evidence is undeniable, although the report has not been published.",
+            "is_misinformation": true,
+            "technique": "Unverifiable source cue",
+            "explanation": "The claim depends on unnamed experts and an unpublished report, so readers cannot verify the evidence.",
+            "display_order": 7,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.feedpost",
+        "pk": 8,
+        "fields": {
+            "scenario": 1,
+            "code": "FP008",
+            "author": "Student Sports Centre",
+            "handle": "@studentsportcentre",
+            "content": "The swimming pool will open one hour later on Saturday because of scheduled maintenance. Other facilities will open as normal.",
+            "is_misinformation": false,
+            "technique": "",
+            "explanation": "The post communicates a clear schedule change and does not contain suspicious or manipulative cues.",
+            "display_order": 8,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.feedpost",
+        "pk": 9,
+        "fields": {
+            "scenario": 1,
+            "code": "FP009",
+            "author": "Students Against Fees",
+            "handle": "@studentsagainstfees",
+            "content": "Anyone who supports the new funding proposal clearly does not care about students. Real students must oppose it immediately.",
+            "is_misinformation": true,
+            "technique": "Polarisation",
+            "explanation": "The post divides people into opposing groups and dismisses disagreement instead of addressing the proposal with evidence.",
+            "display_order": 9,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.feedpost",
+        "pk": 10,
+        "fields": {
+            "scenario": 1,
+            "code": "FP010",
+            "author": "Student Union Events",
+            "handle": "@studentevents",
+            "content": "Registration for the careers workshop opens on Tuesday at midday. Places are limited and registration will close when capacity is reached.",
+            "is_misinformation": false,
+            "technique": "",
+            "explanation": "The post gives concrete event information without deceptive claims or emotionally manipulative language.",
+            "display_order": 10,
+            "is_active": true
+        }
+    }
+]

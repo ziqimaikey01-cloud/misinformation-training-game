@@ -1,0 +1,216 @@
+{% extends "game/base.html" %}
+
+{% block title %}
+Stage 2 Feed - Misinformation Training Game
+{% endblock %}
+
+{% block content %}
+
+<section class="training-status">
+
+    <div class="status-row">
+
+        <div class="status-labels">
+            <span class="tag">
+                Stage 2
+            </span>
+
+            <span class="tag level-tag">
+                Simulated feed
+            </span>
+
+            <span class="tag score-tag">
+                {{ total_posts }} posts
+            </span>
+        </div>
+
+        <span class="progress-text">
+            Participant {{ participant_id }}
+        </span>
+
+    </div>
+
+</section>
+
+
+<div class="card stage2-introduction">
+
+    <h1>{{ scenario.title }}</h1>
+
+    <p>
+        {{ scenario.description }}
+    </p>
+
+    <div class="prompt-box">
+        <h2>Your task</h2>
+
+        <p>
+            Browse the complete feed and decide whether each post
+            contains misinformation. Some posts are misleading and
+            some are ordinary reliable updates.
+        </p>
+
+        <p>
+            You must make one judgement for every post before
+            submitting the feed.
+        </p>
+    </div>
+
+
+    {% if error %}
+        <p class="alert-incorrect">
+            {{ error }}
+        </p>
+    {% endif %}
+
+</div>
+
+
+<form
+    method="post"
+    class="stage2-feed-form"
+>
+    {% csrf_token %}
+
+    {% for post in posts %}
+
+        <article class="social-post stage2-post">
+
+            <div class="social-post-layout">
+
+                <div
+                    class="profile-avatar"
+                    aria-hidden="true"
+                >
+                    {{ post.author|slice:":1" }}
+                </div>
+
+
+                <div class="stage2-post-main">
+
+                    <div class="post-account-line">
+
+                        <span class="post-display-name">
+                            {{ post.author }}
+                        </span>
+
+                        <span class="post-handle">
+                            {{ post.handle }}
+                        </span>
+
+                        <span class="post-time">
+                            · {{ forloop.counter }}h
+                        </span>
+
+                    </div>
+
+
+                    <p class="post-body">
+                        {{ post.content }}
+                    </p>
+
+
+                    <div
+                        class="post-actions"
+                        aria-label="Simulated post actions"
+                    >
+                        <span class="post-action">
+                            ◯
+                        </span>
+
+                        <span class="post-action">
+                            ↻
+                        </span>
+
+                        <span class="post-action">
+                            ♡
+                        </span>
+
+                        <span class="post-action">
+                            ⇧
+                        </span>
+                    </div>
+
+
+                    <fieldset class="feed-judgement-fieldset">
+
+                        <legend class="feed-judgement-legend">
+                            How would you classify this post?
+                        </legend>
+
+
+                        <div class="feed-judgement-options">
+
+                            <label class="feed-judgement-choice">
+
+                                <input
+                                    type="radio"
+                                    name="post_{{ post.id }}"
+                                    value="misinformation"
+                                    {% if post.submitted_value == "misinformation" %}
+                                        checked
+                                    {% endif %}
+                                >
+
+                                <span>
+                                    Flag as misinformation
+                                </span>
+
+                            </label>
+
+
+                            <label class="feed-judgement-choice">
+
+                                <input
+                                    type="radio"
+                                    name="post_{{ post.id }}"
+                                    value="not_misinformation"
+                                    {% if post.submitted_value == "not_misinformation" %}
+                                        checked
+                                    {% endif %}
+                                >
+
+                                <span>
+                                    Appears reliable
+                                </span>
+
+                            </label>
+
+                        </div>
+
+                    </fieldset>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    {% endfor %}
+
+
+    <div class="stage2-submit-panel">
+
+        <div>
+            <strong>
+                Ready to submit?
+            </strong>
+
+            <p>
+                Check that you have classified all
+                {{ total_posts }} posts.
+            </p>
+        </div>
+
+        <button
+            class="button"
+            type="submit"
+        >
+            Submit complete feed
+        </button>
+
+    </div>
+
+</form>
+
+{% endblock %}

@@ -1,15 +1,21 @@
 {% extends "game/base.html" %}
 
-{% block title %}Home - Misinformation Training Game{% endblock %}
+{% block title %}
+Home - Misinformation Training Game
+{% endblock %}
 
 {% block content %}
+
 <div class="card">
+
     <h1>Misinformation Training Game</h1>
 
     <p>
-        A web-based training prototype for recognising misinformation
-        techniques and cues in social-media-style content.
+        A three-stage web-based training prototype for learning,
+        recognising and applying knowledge of misinformation
+        techniques in social-media-style content.
     </p>
+
 
     {% if error %}
         <p class="alert-incorrect">
@@ -17,18 +23,20 @@
         </p>
     {% endif %}
 
+
     <form method="post">
         {% csrf_token %}
 
         <h2>Participant information</h2>
 
-        <p>
-            <label for="participant_id">
-                <strong>Participant ID</strong>
+        <div class="field-group">
+            <label
+                class="field-label"
+                for="participant_id"
+            >
+                Participant ID
             </label>
-        </p>
 
-        <p>
             <input
                 type="text"
                 id="participant_id"
@@ -38,23 +46,34 @@
                 placeholder="For example: P001"
                 required
             >
-        </p>
+        </div>
 
         <p class="post-meta">
             Enter an assigned study code such as P001.
             Do not enter your name or email address.
         </p>
 
-        <h2>Choose a training mode</h2>
+
+        <h2>Stage 1: Guided recognition practice</h2>
+
+        <p>
+            Examine one post at a time and identify the most visible
+            misinformation technique or cue.
+        </p>
 
         <div class="mode-grid">
+
             <div class="mode-card">
-                <h3>Feedback-based mode</h3>
+                <span class="tag">
+                    Stage 1
+                </span>
+
+                <h3>Feedback-based practice</h3>
 
                 <p>
-                    Make a judgement first, then receive immediate information
-                    about whether the answer was correct, together with an
-                    explanation.
+                    Make a judgement and receive immediate information
+                    about the correct answer, explanation, score and
+                    level progression.
                 </p>
 
                 <button
@@ -63,16 +82,22 @@
                     name="mode"
                     value="feedback"
                 >
-                    Start feedback mode
+                    Start feedback practice
                 </button>
             </div>
 
+
             <div class="mode-card">
-                <h3>Reflection-prompted mode</h3>
+                <span class="tag">
+                    Stage 1
+                </span>
+
+                <h3>Reflection-prompted practice</h3>
 
                 <p>
-                    Consider the source, evidence and language before submitting
-                    a judgement and a short written reflection.
+                    Make a judgement and write a short reflection.
+                    Correct answers and explanations are shown after
+                    the complete session.
                 </p>
 
                 <button
@@ -81,19 +106,84 @@
                     name="mode"
                     value="reflection"
                 >
-                    Start reflection mode
+                    Start reflection practice
                 </button>
             </div>
+
         </div>
+
+
+        <h2>Stage 2: Simulated social-media feed</h2>
+
+        <div class="mode-grid">
+
+            <div class="mode-card stage2-home-card">
+                <span class="tag level-tag">
+                    Stage 2
+                </span>
+
+                <h3>Identify misinformation in a realistic feed</h3>
+
+                <p>
+                    Browse a mixed feed of ten simulated posts.
+                    Decide which posts contain misinformation and
+                    which posts appear reliable.
+                </p>
+
+                <p class="post-meta">
+                    All ten posts must be judged before the feed can
+                    be submitted.
+                </p>
+
+                <button
+                    class="button"
+                    type="submit"
+                    name="activity"
+                    value="stage2"
+                >
+                    Start simulated feed
+                </button>
+            </div>
+
+        </div>
+
+
+        <h2>Stage 3: Content creation</h2>
+
+        <div class="mode-grid">
+
+            <div class="mode-card stage-disabled-card">
+                <span class="tag score-tag">
+                    Planned
+                </span>
+
+                <h3>Create and explain a simulated post</h3>
+
+                <p>
+                    Apply a selected misinformation technique to
+                    create a simulated post and explain how the
+                    technique was used.
+                </p>
+
+                <p class="post-meta">
+                    This stage has not yet been implemented.
+                </p>
+            </div>
+
+        </div>
+
     </form>
+
 
     <p>
         <a
             class="secondary-link"
             href="{% url 'export_attempts_csv' %}"
         >
-            Export interaction data as CSV
+            Export Stage 1 interaction data as CSV
         </a>
     </p>
+
 </div>
+
 {% endblock %}

@@ -2,11 +2,15 @@ import csv
 import uuid
 
 from django.http import HttpResponse
-# from django.shortcuts import get_object_or_404, redirect, render
 from django.shortcuts import redirect, render
 
-from .models import TrainingAttempt, TrainingItem
-
+from .models import (
+    FeedAttempt,
+    FeedScenario,
+    TrainingAttempt,
+    TrainingItem,
+)
+from django.db import transaction
 
 CUE_CHOICES = [
     "Emotional language",
@@ -67,6 +71,7 @@ def home(request):
         ).strip()
 
         mode = request.POST.get("mode")
+        activity = request.POST.get("activity")
 
         if not participant_id:
             return render(
@@ -90,20 +95,43 @@ def home(request):
                 },
             )
 
+        # Start Stage 2 as a new simulated-feed session.
+        if activity == "stage2":
+            request.session["participant_id"] = (
+                participant_id
+            )
+
+            request.session.pop(
+                "stage2_session_id",
+                None,
+            )
+
+            request.session.pop(
+                "stage2_scenario_id",
+                None,
+            )
+
+            request.session["stage2_completed"] = False
+
+            return redirect("stage2_feed")
+
         if mode not in VALID_MODES:
             return render(
                 request,
                 "game/home.html",
                 {
-                    "error": "Please select a valid training mode.",
+                    "error": (
+                        "Please select a valid training activity."
+                    ),
                     "participant_id": participant_id,
                 },
             )
 
-        # Store the current training session in Django's session.
-        # A new UUID is generated whenever a mode is started.
+        # Start a new Stage 1 guided-practice session.
         request.session["participant_id"] = participant_id
-        request.session["training_session_id"] = str(uuid.uuid4())
+        request.session["training_session_id"] = str(
+            uuid.uuid4()
+        )
         request.session["training_mode"] = mode
         request.session["current_level"] = 1
         request.session["current_score"] = 0
@@ -528,3 +556,300 @@ def export_attempts_csv(request):
         )
 
     return response
+
+def select_active_feed_scenario():
+    """Return the first active Stage 2 feed scenario."""
+
+    return (
+        FeedScenario.objects.filter(
+            is_active=True,
+        )
+        .order_by(
+            "display_order",
+            "id",
+        )
+        .first()
+    )
+
+
+def stage2_feed(request):
+    """
+    Display and process the Stage 2 simulated social-media feed.
+    """
+
+    participant_id = request.session.get(
+        "participant_id"
+    )
+
+    # Stage 2 currently reuses the participant ID created
+    # through the existing home page.
+    if not participant_id:
+        return redirect("home")
+
+    scenario = select_active_feed_scenario()
+
+    if scenario is None:
+        return HttpResponse(
+            "No active Stage 2 feed is available.",
+            status=503,
+        )
+
+    posts = list(
+        scenario.posts.filter(
+            is_active=True,
+        ).order_by(
+            "display_order",
+            "id",
+        )
+    )
+
+    if not posts:
+        return HttpResponse(
+            "The active Stage 2 feed contains no posts.",
+            status=503,
+        )
+
+    stage2_session_id = request.session.get(
+        "stage2_session_id"
+    )
+
+    stage2_scenario_id = request.session.get(
+        "stage2_scenario_id"
+    )
+
+    # Start a new Stage 2 session when this is the first visit
+    # or when the active scenario has changed.
+    if (
+        not stage2_session_id
+        or stage2_scenario_id != scenario.id
+    ):
+        stage2_session_id = str(uuid.uuid4())
+
+        request.session["stage2_session_id"] = (
+            stage2_session_id
+        )
+
+        request.session["stage2_scenario_id"] = (
+            scenario.id
+        )
+
+        request.session["stage2_completed"] = False
+
+    existing_attempts = FeedAttempt.objects.filter(
+        participant_id=participant_id,
+        session_id=stage2_session_id,
+        scenario=scenario,
+    )
+
+    # Prevent the same Stage 2 session from being submitted twice.
+    if existing_attempts.exists():
+        return redirect("stage2_results")
+
+    context = {
+        "participant_id": participant_id,
+        "scenario": scenario,
+        "posts": posts,
+        "total_posts": len(posts),
+    }
+
+    if request.method == "POST":
+        submitted_answers = {}
+        missing_posts = []
+
+        for post in posts:
+            field_name = f"post_{post.id}"
+
+            submitted_value = request.POST.get(
+                field_name
+            )
+
+            submitted_answers[post.id] = (
+                submitted_value
+            )
+
+            if submitted_value not in {
+                "misinformation",
+                "not_misinformation",
+            }:
+                missing_posts.append(post.id)
+
+        if missing_posts:
+            for post in posts:
+                post.submitted_value = (
+                    submitted_answers.get(post.id)
+                )
+
+            context["error"] = (
+                "Please make a judgement for every post "
+                "before submitting the feed."
+            )
+
+            return render(
+                request,
+                "game/stage2_feed.html",
+                context,
+            )
+
+        with transaction.atomic():
+            for post in posts:
+                submitted_value = (
+                    submitted_answers[post.id]
+                )
+
+                selected_as_misinformation = (
+                    submitted_value
+                    == "misinformation"
+                )
+
+                is_correct = (
+                    selected_as_misinformation
+                    == post.is_misinformation
+                )
+
+                FeedAttempt.objects.create(
+                    participant_id=participant_id,
+                    session_id=stage2_session_id,
+                    scenario=scenario,
+                    post=post,
+                    selected_as_misinformation=(
+                        selected_as_misinformation
+                    ),
+                    is_correct=is_correct,
+                    confidence=None,
+                )
+
+        request.session["stage2_completed"] = True
+
+        return redirect("stage2_results")
+
+    return render(
+        request,
+        "game/stage2_feed.html",
+        context,
+    )
+
+
+def stage2_results(request):
+    """Display the results of the current Stage 2 session."""
+
+    participant_id = request.session.get(
+        "participant_id"
+    )
+
+    stage2_session_id = request.session.get(
+        "stage2_session_id"
+    )
+
+    stage2_scenario_id = request.session.get(
+        "stage2_scenario_id"
+    )
+
+    if (
+        not participant_id
+        or not stage2_session_id
+        or not stage2_scenario_id
+    ):
+        return redirect("stage2_feed")
+
+    scenario = FeedScenario.objects.filter(
+        id=stage2_scenario_id,
+    ).first()
+
+    if scenario is None:
+        return redirect("stage2_feed")
+
+    attempts = list(
+        FeedAttempt.objects.filter(
+            participant_id=participant_id,
+            session_id=stage2_session_id,
+            scenario=scenario,
+        )
+        .select_related("post")
+        .order_by(
+            "post__display_order",
+            "post__id",
+        )
+    )
+
+    if not attempts:
+        return redirect("stage2_feed")
+
+    true_positives = 0
+    true_negatives = 0
+    false_positives = 0
+    false_negatives = 0
+    review_items = []
+
+    for number, attempt in enumerate(
+        attempts,
+        start=1,
+    ):
+        post = attempt.post
+
+        if (
+            attempt.selected_as_misinformation
+            and post.is_misinformation
+        ):
+            true_positives += 1
+
+        elif (
+            not attempt.selected_as_misinformation
+            and not post.is_misinformation
+        ):
+            true_negatives += 1
+
+        elif (
+            attempt.selected_as_misinformation
+            and not post.is_misinformation
+        ):
+            false_positives += 1
+
+        else:
+            false_negatives += 1
+
+        review_items.append(
+            {
+                "number": number,
+                "code": post.code,
+                "author": post.author,
+                "handle": post.handle,
+                "content": post.content,
+                "selected_as_misinformation": (
+                    attempt.selected_as_misinformation
+                ),
+                "is_misinformation": (
+                    post.is_misinformation
+                ),
+                "is_correct": attempt.is_correct,
+                "technique": post.technique,
+                "explanation": post.explanation,
+            }
+        )
+
+    total_posts = len(attempts)
+
+    correct_count = (
+        true_positives + true_negatives
+    )
+
+    accuracy_percent = round(
+        correct_count / total_posts * 100,
+        1,
+    )
+
+    return render(
+        request,
+        "game/stage2_results.html",
+        {
+            "participant_id": participant_id,
+            "scenario": scenario,
+            "total_posts": total_posts,
+            "correct_count": correct_count,
+            "accuracy_percent": accuracy_percent,
+            "true_positives": true_positives,
+            "true_negatives": true_negatives,
+            "false_positives": false_positives,
+            "false_negatives": false_negatives,
+            "review_items": review_items,
+        },
+    )

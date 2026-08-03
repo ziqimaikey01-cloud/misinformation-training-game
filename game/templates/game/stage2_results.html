@@ -1,0 +1,311 @@
+{% extends "game/base.html" %}
+
+{% block title %}
+Stage 2 Results - Misinformation Training Game
+{% endblock %}
+
+{% block content %}
+
+<section class="training-status">
+
+    <div class="status-row">
+
+        <div class="status-labels">
+            <span class="tag">
+                Stage 2
+            </span>
+
+            <span class="tag level-tag">
+                Feed completed
+            </span>
+
+            <span class="tag score-tag">
+                Results available
+            </span>
+        </div>
+
+        <span class="progress-text">
+            {{ total_posts }} of {{ total_posts }} posts completed
+        </span>
+
+    </div>
+
+    <progress
+        class="training-progress"
+        value="{{ total_posts }}"
+        max="{{ total_posts }}"
+    >
+    </progress>
+
+</section>
+
+
+<section class="analysis-panel">
+
+    <div class="completion-heading">
+
+        <div class="completion-mark">
+            ✓
+        </div>
+
+        <div>
+            <h1>Stage 2 completed</h1>
+
+            <p>
+                You have classified all posts in
+                <strong>{{ scenario.title }}</strong>.
+            </p>
+        </div>
+
+    </div>
+
+
+    <div class="prompt-box">
+
+        <h2>Your feed results</h2>
+
+        <div class="result-grid stage2-result-grid">
+
+            <div class="result-item">
+                <span class="result-label">
+                    Correct judgements
+                </span>
+
+                <strong class="result-value">
+                    {{ correct_count }} / {{ total_posts }}
+                </strong>
+            </div>
+
+
+            <div class="result-item">
+                <span class="result-label">
+                    Accuracy
+                </span>
+
+                <strong class="result-value">
+                    {{ accuracy_percent }}%
+                </strong>
+            </div>
+
+
+            <div class="result-item">
+                <span class="result-label">
+                    Misinformation identified
+                </span>
+
+                <strong class="result-value">
+                    {{ true_positives }}
+                </strong>
+            </div>
+
+
+            <div class="result-item">
+                <span class="result-label">
+                    Reliable posts recognised
+                </span>
+
+                <strong class="result-value">
+                    {{ true_negatives }}
+                </strong>
+            </div>
+
+
+            <div class="result-item">
+                <span class="result-label">
+                    Reliable posts incorrectly flagged
+                </span>
+
+                <strong class="result-value">
+                    {{ false_positives }}
+                </strong>
+            </div>
+
+
+            <div class="result-item">
+                <span class="result-label">
+                    Misinformation posts missed
+                </span>
+
+                <strong class="result-value">
+                    {{ false_negatives }}
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <section class="session-review">
+
+        <div class="review-heading">
+
+            <h2>Post-by-post review</h2>
+
+            <p>
+                Incorrect judgements are expanded automatically.
+                Open any post to review its classification and
+                explanation.
+            </p>
+
+        </div>
+
+
+        <div class="review-list">
+
+            {% for item in review_items %}
+
+                <details
+                    class="review-item"
+                    {% if not item.is_correct %}
+                        open
+                    {% endif %}
+                >
+
+                    <summary>
+
+                        <span>
+                            Post {{ item.number }}
+                            ·
+                            {{ item.author }}
+                        </span>
+
+
+                        {% if item.is_correct %}
+
+                            <span
+                                class="
+                                    review-status
+                                    review-status-correct
+                                "
+                            >
+                                Correct
+                            </span>
+
+                        {% else %}
+
+                            <span
+                                class="
+                                    review-status
+                                    review-status-incorrect
+                                "
+                            >
+                                Review needed
+                            </span>
+
+                        {% endif %}
+
+                    </summary>
+
+
+                    <div class="review-content">
+
+                        <div class="review-social-post">
+
+                            <div class="post-account-line">
+
+                                <strong>
+                                    {{ item.author }}
+                                </strong>
+
+                                <span class="post-handle">
+                                    {{ item.handle }}
+                                </span>
+
+                            </div>
+
+                            <p class="review-post">
+                                {{ item.content }}
+                            </p>
+
+                        </div>
+
+
+                        <div class="review-answer-grid">
+
+                            <div class="review-answer-box">
+
+                                <span class="review-label">
+                                    Your judgement
+                                </span>
+
+                                <strong>
+                                    {% if item.selected_as_misinformation %}
+                                        Misinformation
+                                    {% else %}
+                                        Appears reliable
+                                    {% endif %}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="review-answer-box">
+
+                                <span class="review-label">
+                                    Correct classification
+                                </span>
+
+                                <strong>
+                                    {% if item.is_misinformation %}
+                                        Misinformation
+                                    {% else %}
+                                        Reliable post
+                                    {% endif %}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="review-answer-box">
+
+                                <span class="review-label">
+                                    Technique
+                                </span>
+
+                                <strong>
+                                    {% if item.technique %}
+                                        {{ item.technique }}
+                                    {% else %}
+                                        No misinformation technique
+                                    {% endif %}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="review-explanation">
+
+                            <h3>Explanation</h3>
+
+                            <p>
+                                {{ item.explanation }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </details>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <p>
+        <a
+            class="button"
+            href="{% url 'home' %}"
+        >
+            Return to home
+        </a>
+    </p>
+
+</section>
+
+{% endblock %}
