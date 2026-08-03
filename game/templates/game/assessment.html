@@ -1,0 +1,326 @@
+{% extends "game/base.html" %}
+
+{% block title %}
+{{ phase_label }} - Misinformation Training Game
+{% endblock %}
+
+{% block content %}
+
+<section class="training-status">
+
+    <div class="status-row">
+
+        <div class="status-labels">
+
+            <span class="tag">
+                Evaluation
+            </span>
+
+            <span class="tag level-tag">
+                {{ phase_label }}
+            </span>
+
+            <span class="tag score-tag">
+                {{ total_items }} posts
+            </span>
+
+        </div>
+
+        <span class="progress-text">
+            Participant {{ participant_id }}
+        </span>
+
+    </div>
+
+</section>
+
+
+<div class="card assessment-introduction">
+
+    <h1>{{ phase_label }}</h1>
+
+    {% if phase == "pre" %}
+
+        <p>
+            This assessment records your current judgements before
+            you complete the training activities.
+        </p>
+
+    {% else %}
+
+        <p>
+            This assessment records your judgements after completing
+            the training activities.
+        </p>
+
+    {% endif %}
+
+
+    <div class="prompt-box">
+
+        <h2>Instructions</h2>
+
+        <p>
+            For each post, first rate how reliable you think it is
+            from 1 to 7.
+        </p>
+
+        <p>
+            Then decide whether the post contains misinformation or
+            appears reliable. When you flag a post as misinformation,
+            also select the most visible technique.
+        </p>
+
+        <p>
+            No correct answers will be shown during this assessment.
+        </p>
+
+    </div>
+
+
+    {% if error %}
+
+        <p class="alert-incorrect">
+            {{ error }}
+        </p>
+
+    {% endif %}
+
+</div>
+
+
+<form
+    method="post"
+    class="assessment-form"
+>
+    {% csrf_token %}
+
+
+    {% for item in items %}
+
+        <article class="social-post assessment-post">
+
+            <div class="social-post-layout">
+
+                <div
+                    class="profile-avatar"
+                    aria-hidden="true"
+                >
+                    {{ item.author|slice:":1" }}
+                </div>
+
+
+                <div class="assessment-post-main">
+
+                    <div class="post-account-line">
+
+                        <span class="post-display-name">
+                            {{ item.author }}
+                        </span>
+
+                        <span class="post-handle">
+                            {{ item.handle }}
+                        </span>
+
+                        <span class="post-time">
+                            · {{ forloop.counter }}h
+                        </span>
+
+                    </div>
+
+
+                    <p class="post-body">
+                        {{ item.content }}
+                    </p>
+
+
+                    <div
+                        class="post-actions"
+                        aria-label="Simulated post actions"
+                    >
+                        <span class="post-action">◯</span>
+                        <span class="post-action">↻</span>
+                        <span class="post-action">♡</span>
+                        <span class="post-action">⇧</span>
+                    </div>
+
+
+                    <section class="assessment-question-group">
+
+                        <h2 class="assessment-question-title">
+                            How reliable do you think this post is?
+                        </h2>
+
+
+                        <div class="reliability-scale">
+
+                            {% for rating in reliability_choices %}
+
+                                <label
+                                    class="reliability-choice"
+                                >
+
+                                    <input
+                                        type="radio"
+                                        name="reliability_{{ item.id }}"
+                                        value="{{ rating }}"
+                                        {% if item.submitted_reliability == rating %}
+                                            checked
+                                        {% endif %}
+                                    >
+
+                                    <span>
+                                        {{ rating }}
+                                    </span>
+
+                                </label>
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <div class="reliability-labels">
+
+                            <span>
+                                Completely unreliable
+                            </span>
+
+                            <span>
+                                Completely reliable
+                            </span>
+
+                        </div>
+
+                    </section>
+
+
+                    <fieldset class="feed-judgement-fieldset">
+
+                        <legend class="feed-judgement-legend">
+                            How would you classify this post?
+                        </legend>
+
+
+                        <div class="feed-judgement-options">
+
+                            <label class="feed-judgement-choice">
+
+                                <input
+                                    type="radio"
+                                    name="classification_{{ item.id }}"
+                                    value="misinformation"
+                                    {% if item.submitted_classification == "misinformation" %}
+                                        checked
+                                    {% endif %}
+                                >
+
+                                <span>
+                                    Flag as misinformation
+                                </span>
+
+                            </label>
+
+
+                            <label class="feed-judgement-choice">
+
+                                <input
+                                    type="radio"
+                                    name="classification_{{ item.id }}"
+                                    value="reliable"
+                                    {% if item.submitted_classification == "reliable" %}
+                                        checked
+                                    {% endif %}
+                                >
+
+                                <span>
+                                    Appears reliable
+                                </span>
+
+                            </label>
+
+                        </div>
+
+                    </fieldset>
+
+
+                    <div class="assessment-technique-field">
+
+                        <label
+                            class="field-label"
+                            for="technique_{{ item.id }}"
+                        >
+                            Most visible misinformation technique
+                        </label>
+
+                        <select
+                            id="technique_{{ item.id }}"
+                            name="technique_{{ item.id }}"
+                        >
+
+                            <option value="">
+                                Select only when the post is
+                                misinformation
+                            </option>
+
+
+                            {% for technique in technique_choices %}
+
+                                <option
+                                    value="{{ technique }}"
+                                    {% if item.submitted_technique == technique %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ technique }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+
+                        <p class="post-meta">
+                            This field is required only when you flag
+                            the post as misinformation.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    {% endfor %}
+
+
+    <div class="stage2-submit-panel">
+
+        <div>
+
+            <strong>
+                Ready to submit {{ phase_label|lower }}?
+            </strong>
+
+            <p>
+                Check that all {{ total_items }} posts have a
+                reliability rating and classification.
+            </p>
+
+        </div>
+
+
+        <button
+            class="button"
+            type="submit"
+        >
+            Submit {{ phase_label|lower }}
+        </button>
+
+    </div>
+
+</form>
+
+{% endblock %}

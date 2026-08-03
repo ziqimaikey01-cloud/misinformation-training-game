@@ -18,9 +18,9 @@ Home - Misinformation Training Game
 
 
     {% if error %}
-        <p class="alert-incorrect">
-            {{ error }}
-        </p>
+    <p class="alert-incorrect">
+        {{ error }}
+    </p>
     {% endif %}
 
 
@@ -30,28 +30,49 @@ Home - Misinformation Training Game
         <h2>Participant information</h2>
 
         <div class="field-group">
-            <label
-                class="field-label"
-                for="participant_id"
-            >
+            <label class="field-label" for="participant_id">
                 Participant ID
             </label>
 
-            <input
-                type="text"
-                id="participant_id"
-                name="participant_id"
-                maxlength="50"
-                value="{{ participant_id|default:'' }}"
-                placeholder="For example: P001"
-                required
-            >
+            <input type="text" id="participant_id" name="participant_id" maxlength="50"
+                value="{{ participant_id|default:'' }}" placeholder="For example: P001" required>
         </div>
 
         <p class="post-meta">
             Enter an assigned study code such as P001.
             Do not enter your name or email address.
         </p>
+
+        <h2>Evaluation session</h2>
+
+        <div class="mode-grid">
+
+            <div class="mode-card evaluation-home-card">
+
+                <span class="tag score-tag">
+                    Pre-test and post-test
+                </span>
+
+                <h3>Start the complete evaluation</h3>
+
+                <p>
+                    Begin with a short pre-test containing six
+                    social-media-style posts. The post-test will use a
+                    different but equivalent set of posts.
+                </p>
+
+                <p class="post-meta">
+                    No answers or explanations will be shown during the
+                    assessment.
+                </p>
+
+                <button class="button" type="submit" name="activity" value="evaluation">
+                    Start pre-test
+                </button>
+
+            </div>
+
+        </div>
 
 
         <h2>Stage 1: Guided recognition practice</h2>
@@ -76,12 +97,7 @@ Home - Misinformation Training Game
                     level progression.
                 </p>
 
-                <button
-                    class="button"
-                    type="submit"
-                    name="mode"
-                    value="feedback"
-                >
+                <button class="button" type="submit" name="mode" value="feedback">
                     Start feedback practice
                 </button>
             </div>
@@ -100,12 +116,7 @@ Home - Misinformation Training Game
                     the complete session.
                 </p>
 
-                <button
-                    class="button"
-                    type="submit"
-                    name="mode"
-                    value="reflection"
-                >
+                <button class="button" type="submit" name="mode" value="reflection">
                     Start reflection practice
                 </button>
             </div>
@@ -135,12 +146,7 @@ Home - Misinformation Training Game
                     be submitted.
                 </p>
 
-                <button
-                    class="button"
-                    type="submit"
-                    name="activity"
-                    value="stage2"
-                >
+                <button class="button" type="submit" name="activity" value="stage2">
                     Start simulated feed
                 </button>
             </div>
@@ -176,10 +182,7 @@ Home - Misinformation Training Game
 
 
     <p>
-        <a
-            class="secondary-link"
-            href="{% url 'export_attempts_csv' %}"
-        >
+        <a class="secondary-link" href="{% url 'export_attempts_csv' %}">
             Export Stage 1 interaction data as CSV
         </a>
     </p>

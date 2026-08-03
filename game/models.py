@@ -285,3 +285,175 @@ class FeedAttempt(models.Model):
             f"{self.participant_id} - "
             f"{self.post.code}"
         )
+
+class AssessmentItem(models.Model):
+    """
+    A post used in either Form A or Form B of the
+    pre-test and post-test assessment.
+    """
+
+    class FormVersion(models.TextChoices):
+        FORM_A = "A", "Form A"
+        FORM_B = "B", "Form B"
+
+    code = models.CharField(
+        max_length=20,
+        unique=True,
+    )
+
+    form_version = models.CharField(
+        max_length=1,
+        choices=FormVersion.choices,
+        db_index=True,
+    )
+
+    author = models.CharField(
+        max_length=100,
+    )
+
+    handle = models.CharField(
+        max_length=100,
+        blank=True,
+    )
+
+    content = models.TextField()
+
+    is_misinformation = models.BooleanField(
+        default=False,
+    )
+
+    technique = models.CharField(
+        max_length=100,
+        blank=True,
+    )
+
+    explanation = models.TextField()
+
+    display_order = models.PositiveIntegerField(
+        default=1,
+    )
+
+    is_active = models.BooleanField(
+        default=True,
+    )
+
+    class Meta:
+        ordering = [
+            "form_version",
+            "display_order",
+            "id",
+        ]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    "form_version",
+                    "display_order",
+                ],
+                name=(
+                    "unique_assessment_item_order_"
+                    "per_form"
+                ),
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.code} - Form "
+            f"{self.form_version}"
+        )
+
+
+class AssessmentAttempt(models.Model):
+    """
+    One participant response to a pre-test or
+    post-test assessment item.
+    """
+
+    class Phase(models.TextChoices):
+        PRE_TEST = "pre", "Pre-test"
+        POST_TEST = "post", "Post-test"
+
+    RELIABILITY_CHOICES = [
+        (1, "1 - Completely unreliable"),
+        (2, "2 - Mostly unreliable"),
+        (3, "3 - Somewhat unreliable"),
+        (4, "4 - Neither reliable nor unreliable"),
+        (5, "5 - Somewhat reliable"),
+        (6, "6 - Mostly reliable"),
+        (7, "7 - Completely reliable"),
+    ]
+
+    participant_id = models.CharField(
+        max_length=100,
+        db_index=True,
+    )
+
+    evaluation_session_id = models.UUIDField(
+        db_index=True,
+    )
+
+    phase = models.CharField(
+        max_length=10,
+        choices=Phase.choices,
+        db_index=True,
+    )
+
+    item = models.ForeignKey(
+        AssessmentItem,
+        on_delete=models.PROTECT,
+        related_name="attempts",
+    )
+
+    reliability_rating = (
+        models.PositiveSmallIntegerField(
+            choices=RELIABILITY_CHOICES,
+        )
+    )
+
+    selected_as_misinformation = (
+        models.BooleanField()
+    )
+
+    selected_technique = models.CharField(
+        max_length=100,
+        blank=True,
+    )
+
+    classification_correct = models.BooleanField()
+
+    technique_correct = models.BooleanField(
+        null=True,
+        blank=True,
+    )
+
+    submitted_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        ordering = [
+            "submitted_at",
+            "item__display_order",
+        ]
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=[
+                    "evaluation_session_id",
+                    "phase",
+                    "item",
+                ],
+                name=(
+                    "unique_assessment_attempt_"
+                    "per_session_phase_item"
+                ),
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.participant_id} - "
+            f"{self.phase} - "
+            f"{self.item.code}"
+        )

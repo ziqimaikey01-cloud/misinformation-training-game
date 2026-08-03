@@ -29,6 +29,16 @@ urlpatterns = [
         views.stage2_results,
         name="stage2_results",
     ),
+        path(
+        "assessment/<str:phase>/",
+        views.assessment,
+        name="assessment",
+    ),
+    path(
+        "evaluation/results/",
+        views.evaluation_results,
+        name="evaluation_results",
+    ),
     path(
         "export/attempts.csv",
         views.export_attempts_csv,

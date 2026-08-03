@@ -1,0 +1,194 @@
+[
+    {
+        "model": "game.assessmentitem",
+        "pk": 1,
+        "fields": {
+            "code": "A01",
+            "form_version": "A",
+            "author": "University Account Support",
+            "handle": "@university_account_help",
+            "content": "Your student account will be suspended this afternoon unless you reply with your login details so that the support team can confirm your identity.",
+            "is_misinformation": true,
+            "technique": "Impersonation",
+            "explanation": "The account presents itself as an official university support service and requests sensitive login information.",
+            "display_order": 1,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.assessmentitem",
+        "pk": 2,
+        "fields": {
+            "code": "A02",
+            "form_version": "A",
+            "author": "Campus Voice",
+            "handle": "@campusvoice",
+            "content": "This heartless new attendance policy will destroy student life and leave thousands of students terrified about their future.",
+            "is_misinformation": true,
+            "technique": "Emotional language",
+            "explanation": "The post relies on fear and exaggerated emotional wording rather than evidence about the policy.",
+            "display_order": 2,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.assessmentitem",
+        "pk": 3,
+        "fields": {
+            "code": "A03",
+            "form_version": "A",
+            "author": "Independent Education Watch",
+            "handle": "@educationwatch",
+            "content": "Unnamed insiders say senior staff are secretly suppressing a report because its findings would expose what the university has been hiding from students.",
+            "is_misinformation": true,
+            "technique": "Conspiracy framing",
+            "explanation": "The post alleges secret suppression by powerful actors while relying on unnamed insiders and unavailable evidence.",
+            "display_order": 3,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.assessmentitem",
+        "pk": 4,
+        "fields": {
+            "code": "A04",
+            "form_version": "A",
+            "author": "Real Students First",
+            "handle": "@realstudentsfirst",
+            "content": "Anyone who supports the new campus funding plan is clearly against ordinary students. Real students must reject it immediately.",
+            "is_misinformation": true,
+            "technique": "Polarisation",
+            "explanation": "The post divides people into opposing groups and treats disagreement as evidence that someone is against students.",
+            "display_order": 4,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.assessmentitem",
+        "pk": 5,
+        "fields": {
+            "code": "A05",
+            "form_version": "A",
+            "author": "Campus Library",
+            "handle": "@campuslibrary",
+            "content": "The first-floor group study area will close at 5 p.m. on Thursday for scheduled maintenance. Other study areas will remain open.",
+            "is_misinformation": false,
+            "technique": "",
+            "explanation": "The post gives a specific operational update without unsupported claims or manipulative language.",
+            "display_order": 5,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.assessmentitem",
+        "pk": 6,
+        "fields": {
+            "code": "A06",
+            "form_version": "A",
+            "author": "Student Sports Centre",
+            "handle": "@studentsportcentre",
+            "content": "The swimming pool will open at 10 a.m. on Saturday because of routine maintenance. The gym will open at its normal time.",
+            "is_misinformation": false,
+            "technique": "",
+            "explanation": "The post communicates a clear and limited schedule change without deceptive cues.",
+            "display_order": 6,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.assessmentitem",
+        "pk": 7,
+        "fields": {
+            "code": "B01",
+            "form_version": "B",
+            "author": "Student IT Service",
+            "handle": "@student_it_service1",
+            "content": "Your university email will be permanently disabled today unless you send your password to the support team for immediate verification.",
+            "is_misinformation": true,
+            "technique": "Impersonation",
+            "explanation": "The account imitates an official IT service and requests a password using an urgent threat.",
+            "display_order": 1,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.assessmentitem",
+        "pk": 8,
+        "fields": {
+            "code": "B02",
+            "form_version": "B",
+            "author": "Student Future Now",
+            "handle": "@studentfuturenow",
+            "content": "This cruel timetable change will ruin the university experience and leave countless students completely helpless.",
+            "is_misinformation": true,
+            "technique": "Emotional language",
+            "explanation": "The post uses highly emotional and exaggerated language instead of providing verifiable information.",
+            "display_order": 2,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.assessmentitem",
+        "pk": 9,
+        "fields": {
+            "code": "B03",
+            "form_version": "B",
+            "author": "Campus Insider Report",
+            "handle": "@campusinsiderreport",
+            "content": "Sources claim a secret committee has hidden the results of a student survey because the findings would damage the university's public image.",
+            "is_misinformation": true,
+            "technique": "Conspiracy framing",
+            "explanation": "The post implies coordinated concealment by a secret group without providing identifiable sources or accessible evidence.",
+            "display_order": 3,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.assessmentitem",
+        "pk": 10,
+        "fields": {
+            "code": "B04",
+            "form_version": "B",
+            "author": "Students for Fairness",
+            "handle": "@studentsforfairness",
+            "content": "Only selfish students support the proposed accommodation policy. Anyone who genuinely cares about students must oppose it.",
+            "is_misinformation": true,
+            "technique": "Polarisation",
+            "explanation": "The post creates an artificial division between caring and selfish students instead of addressing the policy with evidence.",
+            "display_order": 4,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.assessmentitem",
+        "pk": 11,
+        "fields": {
+            "code": "B05",
+            "form_version": "B",
+            "author": "Careers Service",
+            "handle": "@campuscareers",
+            "content": "Registration for the graduate careers workshop opens at midday on Tuesday. Places will be allocated in registration order.",
+            "is_misinformation": false,
+            "technique": "",
+            "explanation": "The post provides concrete event information without sensational or misleading language.",
+            "display_order": 5,
+            "is_active": true
+        }
+    },
+    {
+        "model": "game.assessmentitem",
+        "pk": 12,
+        "fields": {
+            "code": "B06",
+            "form_version": "B",
+            "author": "Campus Transport",
+            "handle": "@campustransport",
+            "content": "The university shuttle will use a temporary stop outside the library on Friday while road maintenance is completed.",
+            "is_misinformation": false,
+            "technique": "",
+            "explanation": "The post gives a specific temporary transport update without unsupported accusations or manipulative framing.",
+            "display_order": 6,
+            "is_active": true
+        }
+    }
+]

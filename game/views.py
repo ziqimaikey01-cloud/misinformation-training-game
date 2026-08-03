@@ -1,16 +1,18 @@
 import csv
 import uuid
 
+from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 
 from .models import (
+    AssessmentAttempt,
+    AssessmentItem,
     FeedAttempt,
     FeedScenario,
     TrainingAttempt,
     TrainingItem,
 )
-from django.db import transaction
 
 CUE_CHOICES = [
     "Emotional language",
@@ -19,6 +21,18 @@ CUE_CHOICES = [
     "Conspiracy framing",
     "Clickbait language",
 ]
+
+ASSESSMENT_TECHNIQUES = [
+    "Impersonation",
+    "Emotional language",
+    "Conspiracy framing",
+    "Polarisation",
+]
+
+VALID_ASSESSMENT_PHASES = {
+    "pre",
+    "post",
+}
 
 VALID_MODES = {"feedback", "reflection"}
 TRAINING_LENGTH = 5
@@ -93,6 +107,48 @@ def home(request):
                     ),
                     "participant_id": participant_id,
                 },
+            )
+
+        # Start a new pre-test / post-test evaluation session.
+        if activity == "evaluation":
+            evaluation_uuid = uuid.uuid4()
+
+            if evaluation_uuid.int % 2 == 0:
+                pre_form = "A"
+                post_form = "B"
+            else:
+                pre_form = "B"
+                post_form = "A"
+
+            request.session["participant_id"] = (
+                participant_id
+            )
+
+            request.session["evaluation_session_id"] = (
+                str(evaluation_uuid)
+            )
+
+            request.session["evaluation_pre_form"] = (
+                pre_form
+            )
+
+            request.session["evaluation_post_form"] = (
+                post_form
+            )
+
+            request.session["evaluation_pre_completed"] = (
+                False
+            )
+
+            request.session["evaluation_post_completed"] = (
+                False
+            )
+
+            request.session["evaluation_active"] = True
+
+            return redirect(
+                "assessment",
+                phase="pre",
             )
 
         # Start Stage 2 as a new simulated-feed session.
@@ -851,5 +907,555 @@ def stage2_results(request):
             "false_positives": false_positives,
             "false_negatives": false_negatives,
             "review_items": review_items,
+        },
+    )
+
+def get_assessment_form_for_phase(request, phase):
+    """Return the assigned form version for a test phase."""
+
+    if phase == "pre":
+        return request.session.get(
+            "evaluation_pre_form"
+        )
+
+    return request.session.get(
+        "evaluation_post_form"
+    )
+
+
+def calculate_average(values):
+    """Return a rounded mean or None for an empty list."""
+
+    if not values:
+        return None
+
+    return round(
+        sum(values) / len(values),
+        2,
+    )
+
+
+def assessment(request, phase):
+    """
+    Display and process either the pre-test or post-test.
+
+    Both phases use the same question format but different
+    counterbalanced assessment forms.
+    """
+
+    if phase not in VALID_ASSESSMENT_PHASES:
+        return redirect("home")
+
+    participant_id = request.session.get(
+        "participant_id"
+    )
+
+    evaluation_session_id = request.session.get(
+        "evaluation_session_id"
+    )
+
+    form_version = get_assessment_form_for_phase(
+        request,
+        phase,
+    )
+
+    if (
+        not participant_id
+        or not evaluation_session_id
+        or form_version not in {"A", "B"}
+    ):
+        return redirect("home")
+
+    # The post-test cannot be accessed before the pre-test.
+    if (
+        phase == "post"
+        and not request.session.get(
+            "evaluation_pre_completed",
+            False,
+        )
+    ):
+        return redirect(
+            "assessment",
+            phase="pre",
+        )
+
+    items = list(
+        AssessmentItem.objects.filter(
+            form_version=form_version,
+            is_active=True,
+        ).order_by(
+            "display_order",
+            "id",
+        )
+    )
+
+    if not items:
+        return HttpResponse(
+            (
+                f"No active assessment items are "
+                f"available for Form {form_version}."
+            ),
+            status=503,
+        )
+
+    existing_attempts = (
+        AssessmentAttempt.objects.filter(
+            participant_id=participant_id,
+            evaluation_session_id=(
+                evaluation_session_id
+            ),
+            phase=phase,
+        )
+    )
+
+    # Prevent duplicate submissions caused by refreshes or
+    # direct navigation back to a completed assessment.
+    if existing_attempts.exists():
+        if phase == "post":
+            return redirect("evaluation_results")
+
+        request.session[
+            "evaluation_pre_completed"
+        ] = True
+
+        return redirect("home")
+
+    phase_label = (
+        "Pre-test"
+        if phase == "pre"
+        else "Post-test"
+    )
+
+    context = {
+        "participant_id": participant_id,
+        "phase": phase,
+        "phase_label": phase_label,
+        "form_version": form_version,
+        "items": items,
+        "total_items": len(items),
+        "technique_choices": (
+            ASSESSMENT_TECHNIQUES
+        ),
+        "reliability_choices": range(1, 8),
+    }
+
+    if request.method == "POST":
+        submitted_answers = {}
+        invalid_items = []
+
+        for item in items:
+            reliability_raw = request.POST.get(
+                f"reliability_{item.id}"
+            )
+
+            classification = request.POST.get(
+                f"classification_{item.id}"
+            )
+
+            selected_technique = request.POST.get(
+                f"technique_{item.id}",
+                "",
+            ).strip()
+
+            try:
+                reliability_rating = int(
+                    reliability_raw
+                )
+            except (TypeError, ValueError):
+                reliability_rating = None
+
+            valid_reliability = (
+                reliability_rating in range(1, 8)
+            )
+
+            valid_classification = (
+                classification
+                in {
+                    "misinformation",
+                    "reliable",
+                }
+            )
+
+            technique_required = (
+                classification == "misinformation"
+            )
+
+            valid_technique = (
+                not technique_required
+                or selected_technique
+                in ASSESSMENT_TECHNIQUES
+            )
+
+            submitted_answers[item.id] = {
+                "reliability_rating": (
+                    reliability_rating
+                ),
+                "classification": classification,
+                "selected_technique": (
+                    selected_technique
+                ),
+            }
+
+            if not (
+                valid_reliability
+                and valid_classification
+                and valid_technique
+            ):
+                invalid_items.append(item.id)
+
+        if invalid_items:
+            for item in items:
+                submitted = submitted_answers.get(
+                    item.id,
+                    {},
+                )
+
+                item.submitted_reliability = (
+                    submitted.get(
+                        "reliability_rating"
+                    )
+                )
+
+                item.submitted_classification = (
+                    submitted.get(
+                        "classification"
+                    )
+                )
+
+                item.submitted_technique = (
+                    submitted.get(
+                        "selected_technique",
+                        "",
+                    )
+                )
+
+            context["error"] = (
+                "Please complete the reliability rating "
+                "and classification for every post. "
+                "When a post is classified as "
+                "misinformation, also select a technique."
+            )
+
+            return render(
+                request,
+                "game/assessment.html",
+                context,
+            )
+
+        with transaction.atomic():
+            for item in items:
+                submitted = submitted_answers[
+                    item.id
+                ]
+
+                selected_as_misinformation = (
+                    submitted["classification"]
+                    == "misinformation"
+                )
+
+                selected_technique = submitted[
+                    "selected_technique"
+                ]
+
+                if not selected_as_misinformation:
+                    selected_technique = ""
+
+                classification_correct = (
+                    selected_as_misinformation
+                    == item.is_misinformation
+                )
+
+                # Technique accuracy applies to actual
+                # misinformation items. Missing the item or
+                # choosing the wrong technique is incorrect.
+                if item.is_misinformation:
+                    technique_correct = (
+                        selected_as_misinformation
+                        and selected_technique
+                        == item.technique
+                    )
+                else:
+                    technique_correct = None
+
+                AssessmentAttempt.objects.create(
+                    participant_id=participant_id,
+                    evaluation_session_id=(
+                        evaluation_session_id
+                    ),
+                    phase=phase,
+                    item=item,
+                    reliability_rating=submitted[
+                        "reliability_rating"
+                    ],
+                    selected_as_misinformation=(
+                        selected_as_misinformation
+                    ),
+                    selected_technique=(
+                        selected_technique
+                    ),
+                    classification_correct=(
+                        classification_correct
+                    ),
+                    technique_correct=(
+                        technique_correct
+                    ),
+                )
+
+        if phase == "pre":
+            request.session[
+                "evaluation_pre_completed"
+            ] = True
+
+            # This temporarily returns to the home page.
+            # The controlled Stage 1 → Stage 2 → Stage 3
+            # sequence will be connected after all stages exist.
+            return redirect("home")
+
+        request.session[
+            "evaluation_post_completed"
+        ] = True
+
+        return redirect("evaluation_results")
+
+    return render(
+        request,
+        "game/assessment.html",
+        context,
+    )
+
+
+def summarise_assessment_attempts(attempts):
+    """Calculate summary measures for one assessment phase."""
+
+    misinformation_attempts = [
+        attempt
+        for attempt in attempts
+        if attempt.item.is_misinformation
+    ]
+
+    control_attempts = [
+        attempt
+        for attempt in attempts
+        if not attempt.item.is_misinformation
+    ]
+
+    total_items = len(attempts)
+
+    classification_correct_count = sum(
+        attempt.classification_correct
+        for attempt in attempts
+    )
+
+    technique_correct_count = sum(
+        attempt.technique_correct is True
+        for attempt in misinformation_attempts
+    )
+
+    misinformation_reliability = [
+        attempt.reliability_rating
+        for attempt in misinformation_attempts
+    ]
+
+    control_reliability = [
+        attempt.reliability_rating
+        for attempt in control_attempts
+    ]
+
+    classification_accuracy = (
+        round(
+            (
+                classification_correct_count
+                / total_items
+            )
+            * 100,
+            1,
+        )
+        if total_items
+        else 0
+    )
+
+    technique_total = len(
+        misinformation_attempts
+    )
+
+    technique_accuracy = (
+        round(
+            (
+                technique_correct_count
+                / technique_total
+            )
+            * 100,
+            1,
+        )
+        if technique_total
+        else 0
+    )
+
+    return {
+        "total_items": total_items,
+        "classification_correct_count": (
+            classification_correct_count
+        ),
+        "classification_accuracy": (
+            classification_accuracy
+        ),
+        "technique_correct_count": (
+            technique_correct_count
+        ),
+        "technique_total": technique_total,
+        "technique_accuracy": technique_accuracy,
+        "misinformation_reliability_mean": (
+            calculate_average(
+                misinformation_reliability
+            )
+        ),
+        "control_reliability_mean": (
+            calculate_average(
+                control_reliability
+            )
+        ),
+    }
+
+
+def evaluation_results(request):
+    """Compare the current participant's pre- and post-test."""
+
+    participant_id = request.session.get(
+        "participant_id"
+    )
+
+    evaluation_session_id = request.session.get(
+        "evaluation_session_id"
+    )
+
+    if (
+        not participant_id
+        or not evaluation_session_id
+    ):
+        return redirect("home")
+
+    pre_attempts = list(
+        AssessmentAttempt.objects.filter(
+            participant_id=participant_id,
+            evaluation_session_id=(
+                evaluation_session_id
+            ),
+            phase="pre",
+        )
+        .select_related("item")
+        .order_by(
+            "item__display_order",
+            "item__id",
+        )
+    )
+
+    post_attempts = list(
+        AssessmentAttempt.objects.filter(
+            participant_id=participant_id,
+            evaluation_session_id=(
+                evaluation_session_id
+            ),
+            phase="post",
+        )
+        .select_related("item")
+        .order_by(
+            "item__display_order",
+            "item__id",
+        )
+    )
+
+    if not pre_attempts:
+        return redirect(
+            "assessment",
+            phase="pre",
+        )
+
+    if not post_attempts:
+        return redirect(
+            "assessment",
+            phase="post",
+        )
+
+    pre_summary = summarise_assessment_attempts(
+        pre_attempts
+    )
+
+    post_summary = summarise_assessment_attempts(
+        post_attempts
+    )
+
+    classification_accuracy_change = round(
+        (
+            post_summary[
+                "classification_accuracy"
+            ]
+            - pre_summary[
+                "classification_accuracy"
+            ]
+        ),
+        1,
+    )
+
+    technique_accuracy_change = round(
+        (
+            post_summary[
+                "technique_accuracy"
+            ]
+            - pre_summary[
+                "technique_accuracy"
+            ]
+        ),
+        1,
+    )
+
+    misinformation_reliability_change = round(
+        (
+            post_summary[
+                "misinformation_reliability_mean"
+            ]
+            - pre_summary[
+                "misinformation_reliability_mean"
+            ]
+        ),
+        2,
+    )
+
+    control_reliability_change = round(
+        (
+            post_summary[
+                "control_reliability_mean"
+            ]
+            - pre_summary[
+                "control_reliability_mean"
+            ]
+        ),
+        2,
+    )
+
+    return render(
+        request,
+        "game/evaluation_results.html",
+        {
+            "participant_id": participant_id,
+            "pre_form": request.session.get(
+                "evaluation_pre_form"
+            ),
+            "post_form": request.session.get(
+                "evaluation_post_form"
+            ),
+            "pre_summary": pre_summary,
+            "post_summary": post_summary,
+            "classification_accuracy_change": (
+                classification_accuracy_change
+            ),
+            "technique_accuracy_change": (
+                technique_accuracy_change
+            ),
+            "misinformation_reliability_change": (
+                misinformation_reliability_change
+            ),
+            "control_reliability_change": (
+                control_reliability_change
+            ),
         },
     )

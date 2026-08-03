@@ -1,0 +1,270 @@
+{% extends "game/base.html" %}
+
+{% block title %}
+Evaluation Results - Misinformation Training Game
+{% endblock %}
+
+{% block content %}
+
+<section class="training-status">
+
+    <div class="status-row">
+
+        <div class="status-labels">
+
+            <span class="tag">
+                Evaluation
+            </span>
+
+            <span class="tag level-tag">
+                Pre-test and post-test completed
+            </span>
+
+            <span class="tag score-tag">
+                Results available
+            </span>
+
+        </div>
+
+        <span class="progress-text">
+            Participant {{ participant_id }}
+        </span>
+
+    </div>
+
+</section>
+
+
+<section class="card evaluation-results-card">
+
+    <div class="completion-heading">
+
+        <div
+            class="completion-mark"
+            aria-hidden="true"
+        >
+            ✓
+        </div>
+
+        <div>
+
+            <h1>Evaluation completed</h1>
+
+            <p>
+                Your pre-test and post-test responses have been
+                recorded and compared.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="prompt-box evaluation-form-summary">
+
+        <h2>Assessment forms</h2>
+
+        <p>
+            Pre-test:
+            <strong>Form {{ pre_form }}</strong>
+        </p>
+
+        <p>
+            Post-test:
+            <strong>Form {{ post_form }}</strong>
+        </p>
+
+        <p>
+            The two forms contain different but parallel
+            social-media-style posts.
+        </p>
+
+    </div>
+
+
+    <h2>Performance comparison</h2>
+
+
+    <div class="evaluation-comparison-grid">
+
+        <section class="evaluation-metric-card">
+
+            <h3>Classification accuracy</h3>
+
+            <div class="evaluation-value-grid">
+
+                <div>
+                    <span>Pre-test</span>
+
+                    <strong>
+                        {{ pre_summary.classification_accuracy }}%
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Post-test</span>
+
+                    <strong>
+                        {{ post_summary.classification_accuracy }}%
+                    </strong>
+                </div>
+
+            </div>
+
+            <p class="evaluation-change">
+                Change:
+                <strong>
+                    {{ classification_accuracy_change }}
+                    percentage points
+                </strong>
+            </p>
+
+        </section>
+
+
+        <section class="evaluation-metric-card">
+
+            <h3>Technique accuracy</h3>
+
+            <div class="evaluation-value-grid">
+
+                <div>
+                    <span>Pre-test</span>
+
+                    <strong>
+                        {{ pre_summary.technique_accuracy }}%
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Post-test</span>
+
+                    <strong>
+                        {{ post_summary.technique_accuracy }}%
+                    </strong>
+                </div>
+
+            </div>
+
+            <p class="evaluation-change">
+                Change:
+                <strong>
+                    {{ technique_accuracy_change }}
+                    percentage points
+                </strong>
+            </p>
+
+        </section>
+
+
+        <section class="evaluation-metric-card">
+
+            <h3>
+                Mean reliability rating:
+                misinformation posts
+            </h3>
+
+            <div class="evaluation-value-grid">
+
+                <div>
+                    <span>Pre-test</span>
+
+                    <strong>
+                        {{ pre_summary.misinformation_reliability_mean }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Post-test</span>
+
+                    <strong>
+                        {{ post_summary.misinformation_reliability_mean }}
+                    </strong>
+                </div>
+
+            </div>
+
+            <p class="evaluation-change">
+                Change:
+                <strong>
+                    {{ misinformation_reliability_change }}
+                </strong>
+            </p>
+
+        </section>
+
+
+        <section class="evaluation-metric-card">
+
+            <h3>
+                Mean reliability rating:
+                reliable control posts
+            </h3>
+
+            <div class="evaluation-value-grid">
+
+                <div>
+                    <span>Pre-test</span>
+
+                    <strong>
+                        {{ pre_summary.control_reliability_mean }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Post-test</span>
+
+                    <strong>
+                        {{ post_summary.control_reliability_mean }}
+                    </strong>
+                </div>
+
+            </div>
+
+            <p class="evaluation-change">
+                Change:
+                <strong>
+                    {{ control_reliability_change }}
+                </strong>
+            </p>
+
+        </section>
+
+    </div>
+
+
+    <div class="feedback-summary evaluation-interpretation">
+
+        <h2>How to interpret these measures</h2>
+
+        <p>
+            Higher classification and technique accuracy indicate
+            better recognition of misinformation.
+        </p>
+
+        <p>
+            A lower reliability rating for misinformation posts
+            indicates greater scepticism towards misleading content.
+        </p>
+
+        <p>
+            Reliable control posts are included to check whether the
+            training improves discrimination without creating general
+            distrust of all content.
+        </p>
+
+    </div>
+
+
+    <p>
+        <a
+            class="button"
+            href="{% url 'home' %}"
+        >
+            Return to home
+        </a>
+    </p>
+
+</section>
+
+{% endblock %}

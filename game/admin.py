@@ -6,6 +6,8 @@ from .models import (
     FeedScenario,
     TrainingAttempt,
     TrainingItem,
+    AssessmentAttempt,
+    AssessmentItem,
 )
 
 
@@ -211,4 +213,80 @@ class FeedAttemptAdmin(admin.ModelAdmin):
     list_select_related = (
         "scenario",
         "post",
+    )
+
+@admin.register(AssessmentItem)
+class AssessmentItemAdmin(admin.ModelAdmin):
+    list_display = (
+        "code",
+        "form_version",
+        "author",
+        "is_misinformation",
+        "technique",
+        "display_order",
+        "is_active",
+    )
+
+    list_filter = (
+        "form_version",
+        "is_misinformation",
+        "technique",
+        "is_active",
+    )
+
+    search_fields = (
+        "code",
+        "author",
+        "handle",
+        "content",
+        "technique",
+        "explanation",
+    )
+
+    ordering = (
+        "form_version",
+        "display_order",
+        "id",
+    )
+
+
+@admin.register(AssessmentAttempt)
+class AssessmentAttemptAdmin(admin.ModelAdmin):
+    list_display = (
+        "participant_id",
+        "evaluation_session_id",
+        "phase",
+        "item",
+        "reliability_rating",
+        "selected_as_misinformation",
+        "classification_correct",
+        "selected_technique",
+        "technique_correct",
+        "submitted_at",
+    )
+
+    list_filter = (
+        "phase",
+        "item__form_version",
+        "classification_correct",
+        "technique_correct",
+        "reliability_rating",
+        "submitted_at",
+    )
+
+    search_fields = (
+        "participant_id",
+        "evaluation_session_id",
+        "item__code",
+        "item__author",
+        "item__content",
+        "selected_technique",
+    )
+
+    ordering = (
+        "-submitted_at",
+    )
+
+    list_select_related = (
+        "item",
     )

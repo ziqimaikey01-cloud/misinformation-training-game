@@ -1056,6 +1056,203 @@
             margin-bottom: 16px;
         }
 
+        .evaluation-home-card {
+            grid-column: 1 / -1;
+        }
+
+        .assessment-introduction {
+            padding-bottom: 20px;
+        }
+
+        .assessment-form {
+            margin: 0;
+        }
+
+        .assessment-post-main {
+            min-width: 0;
+        }
+
+        .assessment-question-group {
+            margin-top: 20px;
+        }
+
+        .assessment-question-title {
+            margin: 0 0 12px;
+
+            font-size: 15px;
+            font-weight: 750;
+        }
+
+        .reliability-scale {
+            display: grid;
+            grid-template-columns:
+                repeat(7, minmax(38px, 1fr));
+            gap: 7px;
+        }
+
+        .reliability-choice {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .reliability-choice input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .reliability-choice span {
+            min-height: 43px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+
+            background: var(--surface);
+            color: var(--text-secondary);
+
+            font-weight: 750;
+
+            transition:
+                border-color 0.15s ease,
+                background 0.15s ease,
+                color 0.15s ease;
+        }
+
+        .reliability-choice span:hover {
+            border-color: var(--primary);
+            background: var(--surface-blue);
+        }
+
+        .reliability-choice input:checked+span {
+            border-color: var(--primary);
+            background: var(--surface-blue);
+            color: #176fa8;
+        }
+
+        .reliability-choice input:focus-visible+span {
+            outline: 3px solid rgba(29, 155, 240, 0.2);
+            outline-offset: 2px;
+        }
+
+        .reliability-labels {
+            margin-top: 7px;
+
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .assessment-technique-field {
+            margin-top: 17px;
+        }
+
+        .assessment-technique-field select {
+            width: 100%;
+            min-height: 48px;
+            padding: 0 13px;
+
+            border: 1px solid var(--border-strong);
+            border-radius: 11px;
+
+            background: var(--surface);
+            color: var(--text-primary);
+
+            font: inherit;
+        }
+
+        .assessment-technique-field select:focus {
+            border-color: var(--primary);
+            outline: 3px solid rgba(29, 155, 240, 0.18);
+        }
+
+        .evaluation-results-card {
+            margin-top: 18px;
+            margin-bottom: 30px;
+        }
+
+        .evaluation-form-summary {
+            margin: 22px 0;
+        }
+
+        .evaluation-form-summary p {
+            margin: 7px 0;
+        }
+
+        .evaluation-comparison-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+            gap: 14px;
+
+            margin-top: 16px;
+        }
+
+        .evaluation-metric-card {
+            padding: 17px;
+
+            border: 1px solid var(--border-strong);
+            border-radius: 14px;
+
+            background: var(--surface-soft);
+        }
+
+        .evaluation-metric-card h3 {
+            min-height: 48px;
+            margin: 0 0 15px;
+
+            font-size: 16px;
+        }
+
+        .evaluation-value-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .evaluation-value-grid div {
+            padding: 13px;
+
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+
+            border: 1px solid var(--border-strong);
+            border-radius: 11px;
+
+            background: var(--surface);
+        }
+
+        .evaluation-value-grid span {
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .evaluation-value-grid strong {
+            font-size: 22px;
+        }
+
+        .evaluation-change {
+            margin: 14px 0 0;
+
+            color: var(--text-secondary);
+        }
+
+        .evaluation-change strong {
+            color: var(--text-primary);
+        }
+
+        .evaluation-interpretation {
+            margin-top: 22px;
+        }
+
         /* ---------------------------------------------------------
            Right sidebar
         --------------------------------------------------------- */
@@ -1309,6 +1506,31 @@
 
             .stage2-result-grid {
                 grid-template-columns: 1fr;
+            }
+
+            /* Assessment mobile layout */
+
+            .reliability-scale {
+                grid-template-columns:
+                    repeat(7, minmax(34px, 1fr));
+                gap: 5px;
+            }
+
+            .reliability-choice span {
+                min-height: 40px;
+                font-size: 14px;
+            }
+
+            .reliability-labels {
+                font-size: 11px;
+            }
+
+            .evaluation-comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .evaluation-metric-card h3 {
+                min-height: auto;
             }
         }
 
