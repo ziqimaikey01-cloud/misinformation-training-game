@@ -8,6 +8,7 @@ from .models import (
     TrainingItem,
     AssessmentAttempt,
     AssessmentItem,
+    ContentCreationAttempt,
 )
 
 
@@ -289,4 +290,36 @@ class AssessmentAttemptAdmin(admin.ModelAdmin):
 
     list_select_related = (
         "item",
+    )
+
+@admin.register(ContentCreationAttempt)
+class ContentCreationAttemptAdmin(admin.ModelAdmin):
+    list_display = (
+        "participant_id",
+        "selected_technique",
+        "confidence",
+        "submitted_at",
+    )
+
+    list_filter = (
+        "selected_technique",
+        "confidence",
+        "submitted_at",
+    )
+
+    search_fields = (
+        "participant_id",
+        "prompt_text",
+        "post_content",
+        "technique_explanation",
+    )
+
+    readonly_fields = (
+        "session_id",
+        "submitted_at",
+    )
+
+    ordering = (
+        "-submitted_at",
+        "-id",
     )

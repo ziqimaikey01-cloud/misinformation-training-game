@@ -457,3 +457,86 @@ class AssessmentAttempt(models.Model):
             f"{self.phase} - "
             f"{self.item.code}"
         )
+
+# stage 3: content creation attempts
+class ContentCreationAttempt(models.Model):
+    """
+    One participant submission for Stage 3 content creation.
+    """
+
+    TECHNIQUE_CHOICES = [
+        (
+            "Impersonation",
+            "Impersonation",
+        ),
+        (
+            "Emotional language",
+            "Emotional language",
+        ),
+        (
+            "Conspiracy framing",
+            "Conspiracy framing",
+        ),
+        (
+            "Polarisation",
+            "Polarisation",
+        ),
+        (
+            "Clickbait language",
+            "Clickbait language",
+        ),
+        (
+            "Unverifiable source cue",
+            "Unverifiable source cue",
+        ),
+    ]
+
+    CONFIDENCE_CHOICES = [
+        (1, "1 - Very uncertain"),
+        (2, "2 - Uncertain"),
+        (3, "3 - Moderately certain"),
+        (4, "4 - Certain"),
+        (5, "5 - Very certain"),
+    ]
+
+    participant_id = models.CharField(
+        max_length=100,
+        db_index=True,
+    )
+
+    session_id = models.UUIDField(
+        default=uuid.uuid4,
+        db_index=True,
+        editable=False,
+    )
+
+    prompt_text = models.TextField()
+
+    selected_technique = models.CharField(
+        max_length=50,
+        choices=TECHNIQUE_CHOICES,
+    )
+
+    post_content = models.TextField()
+
+    technique_explanation = models.TextField()
+
+    confidence = models.PositiveSmallIntegerField(
+        choices=CONFIDENCE_CHOICES,
+    )
+
+    submitted_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        ordering = [
+            "-submitted_at",
+            "-id",
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.participant_id} - "
+            f"{self.selected_technique}"
+        )

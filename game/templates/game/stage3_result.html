@@ -1,0 +1,201 @@
+{% extends "game/base.html" %}
+
+{% block title %}
+    Stage 3 Completed
+{% endblock %}
+
+
+{% block content %}
+
+    <div class="status-row">
+
+        <div class="status-tags">
+            <span class="tag">
+                Stage 3
+            </span>
+
+            <span class="tag score-tag">
+                Submission recorded
+            </span>
+        </div>
+
+        <span class="post-meta">
+            Participant {{ participant_id }}
+        </span>
+
+    </div>
+
+
+    <section class="card stage3-result-card">
+
+        <div class="completion-heading">
+
+            <div class="completion-icon">
+                ✓
+            </div>
+
+            <div>
+                <h1>
+                    Stage 3 completed
+                </h1>
+
+                <p>
+                    Your simulated post and explanation have
+                    been recorded successfully.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="information-panel stage3-result-prompt">
+
+            <h2>
+                Fictional scenario
+            </h2>
+
+            <p>
+                {{ attempt.prompt_text }}
+            </p>
+
+        </div>
+
+
+        <section class="stage3-result-section">
+
+            <h2>
+                Your selected technique
+            </h2>
+
+            <div class="stage3-result-value">
+
+                <span class="review-label">
+                    Misinformation technique
+                </span>
+
+                <strong>
+                    {{ attempt.get_selected_technique_display }}
+                </strong>
+
+            </div>
+
+        </section>
+
+
+        <section class="stage3-result-section">
+
+            <h2>
+                Your simulated post
+            </h2>
+
+            <article class="social-post stage3-result-post">
+
+                <div class="social-post-layout">
+
+                    <div class="post-avatar">
+                        P
+                    </div>
+
+
+                    <div class="stage3-preview-main">
+
+                        <div class="post-author-row">
+
+                            <strong>
+                                Participant-created post
+                            </strong>
+
+                            <span class="post-meta">
+                                @simulated_account · submitted
+                            </span>
+
+                        </div>
+
+
+                        <p class="post-content">
+                            {{ attempt.post_content|linebreaksbr }}
+                        </p>
+
+
+                        <div class="post-actions">
+                            <span class="post-action">○</span>
+                            <span class="post-action">↻</span>
+                            <span class="post-action">♡</span>
+                            <span class="post-action">⇧</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <section class="stage3-result-section">
+
+            <h2>
+                Your explanation
+            </h2>
+
+            <div class="review-explanation">
+
+                <p>
+                    {{ attempt.technique_explanation|linebreaksbr }}
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <section class="stage3-result-section">
+
+            <h2>
+                Confidence
+            </h2>
+
+            <div class="stage3-result-value">
+
+                <span class="review-label">
+                    Your confidence rating
+                </span>
+
+                <strong>
+                    {{ attempt.confidence }} out of 5
+                </strong>
+
+                <span class="post-meta">
+                    {{ attempt.get_confidence_display }}
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <div class="feedback-summary">
+
+            <strong>
+                Reflection prompt
+            </strong>
+
+            <p>
+                Consider which words, claims or framing choices
+                made your selected technique visible in the post.
+            </p>
+
+        </div>
+
+
+        <a
+            class="button"
+            href="{% url 'home' %}"
+        >
+            Return to home
+        </a>
+
+    </section>
+
+{% endblock %}

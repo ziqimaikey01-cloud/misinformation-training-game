@@ -1253,6 +1253,200 @@
             margin-top: 22px;
         }
 
+        /* ------------------------------------------------------------
+            Stage 3: content creation
+        ------------------------------------------------------------ */
+
+        .stage3-introduction {
+            padding-bottom: 20px;
+        }
+
+        .stage3-introduction-card,
+        .stage3-form-section,
+        .stage3-preview-section,
+        .stage3-result-card {
+            margin-top: 18px;
+        }
+
+        .stage3-introduction-card h1,
+        .stage3-result-card h1 {
+            margin-top: 0;
+        }
+
+        .stage3-introduction-card>p {
+            color: var(--text-secondary);
+        }
+
+        .stage3-form {
+            margin: 0;
+        }
+
+        .stage3-form-section,
+        .stage3-preview-section {
+            padding: 20px;
+        }
+
+        .stage3-form-section {
+            display: grid;
+            gap: 24px;
+        }
+
+        .stage3-select,
+        .stage3-textarea {
+            width: 100%;
+
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+
+            background: var(--surface);
+            color: var(--text-primary);
+
+            font: inherit;
+        }
+
+        .stage3-select {
+            min-height: 48px;
+            padding: 0 13px;
+        }
+
+        .stage3-textarea {
+            min-height: 130px;
+            padding: 13px;
+
+            resize: vertical;
+            line-height: 1.55;
+        }
+
+        .stage3-post-textarea {
+            min-height: 155px;
+        }
+
+        .stage3-select:focus,
+        .stage3-textarea:focus {
+            border-color: var(--primary);
+            outline: 3px solid rgba(29, 155, 240, 0.18);
+        }
+
+        .stage3-preview-section h2 {
+            margin-top: 0;
+        }
+
+        .stage3-preview-post,
+        .stage3-result-post {
+            margin-top: 15px;
+
+            border: 1px solid var(--border);
+            border-radius: 15px;
+        }
+
+        .stage3-preview-main {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .stage3-confidence-fieldset {
+            margin: 0;
+            padding: 0;
+
+            border: 0;
+        }
+
+        .stage3-confidence-fieldset legend {
+            margin-bottom: 12px;
+        }
+
+        .stage3-confidence-options {
+            display: grid;
+            grid-template-columns:
+                repeat(5, minmax(0, 1fr));
+            gap: 9px;
+        }
+
+        .stage3-confidence-choice {
+            cursor: pointer;
+        }
+
+        .stage3-confidence-choice input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .stage3-confidence-choice span {
+            min-height: 62px;
+            padding: 10px 8px;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+
+            border: 1px solid var(--border-strong);
+            border-radius: 11px;
+
+            background: var(--surface);
+            color: var(--text-secondary);
+
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .stage3-confidence-choice strong {
+            color: var(--text-primary);
+            font-size: 17px;
+        }
+
+        .stage3-confidence-choice input:checked+span {
+            border-color: var(--primary);
+
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+        }
+
+        .stage3-confidence-choice input:focus-visible+span {
+            outline: 3px solid rgba(29, 155, 240, 0.2);
+            outline-offset: 2px;
+        }
+
+        .stage3-result-card {
+            padding: 24px;
+        }
+
+        .stage3-result-prompt {
+            margin-top: 22px;
+        }
+
+        .stage3-result-section {
+            margin-top: 25px;
+        }
+
+        .stage3-result-section h2 {
+            margin: 0 0 12px;
+        }
+
+        .stage3-result-value {
+            padding: 16px;
+
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 7px;
+
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+
+            background: var(--surface-soft);
+        }
+
+        .stage3-result-value strong {
+            font-size: 20px;
+        }
+
+        .stage3-result-card>.button {
+            margin-top: 22px;
+        }
+
         /* ---------------------------------------------------------
            Right sidebar
         --------------------------------------------------------- */
@@ -1531,6 +1725,37 @@
 
             .evaluation-metric-card h3 {
                 min-height: auto;
+            }
+
+            .stage3-form-section,
+            .stage3-preview-section,
+            .stage3-result-card {
+                padding: 16px;
+            }
+
+            .stage3-confidence-options {
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+            }
+
+            .stage3-confidence-choice:last-child {
+                grid-column: 1 / -1;
+            }
+
+            .stage3-confidence-choice span {
+                min-height: 54px;
+            }
+
+            .stage3-preview-post,
+            .stage3-result-post {
+                border-left: 0;
+                border-right: 0;
+                border-radius: 0;
+            }
+
+            .stage3-result-card {
+                margin-left: 12px;
+                margin-right: 12px;
             }
         }
 

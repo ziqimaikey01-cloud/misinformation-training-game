@@ -1,0 +1,279 @@
+{% extends "game/base.html" %}
+
+{% block title %}
+Stage 3 Content Creation
+{% endblock %}
+
+
+{% block content %}
+
+<section class="stage3-introduction">
+
+    <div class="status-row">
+        <div class="status-tags">
+            <span class="tag">
+                Stage 3
+            </span>
+
+            <span class="tag score-tag">
+                Content creation
+            </span>
+        </div>
+
+        <span class="post-meta">
+            Participant {{ participant_id }}
+        </span>
+    </div>
+
+
+    <div class="card stage3-introduction-card">
+
+        <h1>
+            Create a simulated social-media post
+        </h1>
+
+        <p>
+            Apply one misinformation technique that you
+            encountered during the earlier training stages.
+        </p>
+
+        <div class="information-panel">
+            <h2>Your fictional scenario</h2>
+
+            <p>
+                {{ prompt_text }}
+            </p>
+        </div>
+
+        <p class="post-meta">
+            This is a fictional educational exercise.
+            Do not use the names of real people or organisations.
+        </p>
+
+    </div>
+
+</section>
+
+
+{% if errors %}
+
+<div id="stage3-error-summary" class="error-message" role="alert" aria-live="assertive" tabindex="-1">
+    <strong>
+        Please review the following:
+    </strong>
+
+    <ul>
+        {% for error in errors %}
+        <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+{% endif %}
+
+{% if errors %}
+
+<script>
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+            const errorSummary = document.getElementById(
+                "stage3-error-summary"
+            );
+
+            if (errorSummary) {
+                errorSummary.focus();
+                errorSummary.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center"
+                });
+            }
+        }
+    );
+</script>
+
+{% endif %}
+
+
+<form method="post" class="stage3-form" novalidate>
+    {% csrf_token %}
+
+
+    <section class="card stage3-form-section">
+
+        <div class="field-group">
+
+            <label class="field-label" for="selected_technique">
+                1. Select a misinformation technique
+            </label>
+
+            <select id="selected_technique" name="selected_technique" class="stage3-select" required>
+                <option value="">
+                    Select one technique
+                </option>
+
+                {% for value, label in technique_choices %}
+                <option 
+                    value="{{ value }}" 
+                    {% if form_data.selected_technique == value %} 
+                        selected 
+                    {% endif %}
+                >
+                    {{ label }}
+                </option>
+                {% endfor %}
+            </select>
+
+        </div>
+
+
+        <div class="field-group">
+
+            <label class="field-label" for="post_content">
+                2. Create your simulated post
+            </label>
+
+            <p class="post-meta">
+                Write a short social-media-style post that
+                applies the technique you selected.
+            </p>
+
+            <textarea id="post_content" name="post_content" class="stage3-textarea stage3-post-textarea" rows="6"
+                maxlength="500" placeholder="Write your fictional post here..."
+                required>{{ form_data.post_content }}</textarea>
+
+            <p class="post-meta">
+                Minimum 20 characters. Maximum 500 characters.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <section class="card stage3-preview-section">
+
+        <h2>Post preview</h2>
+
+        <article class="social-post stage3-preview-post">
+
+            <div class="social-post-layout">
+
+                <div class="post-avatar">
+                    P
+                </div>
+
+
+                <div class="stage3-preview-main">
+
+                    <div class="post-author-row">
+                        <strong>
+                            Participant-created post
+                        </strong>
+
+                        <span class="post-meta">
+                            @simulated_account · now
+                        </span>
+                    </div>
+
+
+                    <p class="post-content">
+                        Your submitted text will be stored as
+                        a simulated research item.
+                    </p>
+
+
+                    <div class="post-actions">
+                        <span class="post-action">○</span>
+                        <span class="post-action">↻</span>
+                        <span class="post-action">♡</span>
+                        <span class="post-action">⇧</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <section class="card stage3-form-section">
+
+        <div class="field-group">
+
+            <label class="field-label" for="technique_explanation">
+                3. Explain how you used the technique
+            </label>
+
+            <p class="post-meta">
+                Identify the wording or framing that represents
+                the selected misinformation technique.
+            </p>
+
+            <textarea id="technique_explanation" name="technique_explanation" class="stage3-textarea" rows="5"
+                maxlength="700" placeholder="Explain how the technique appears in your post..."
+                required>{{ form_data.technique_explanation }}</textarea>
+
+        </div>
+
+
+        <fieldset class="stage3-confidence-fieldset">
+
+            <legend class="field-label">
+                4. How confident are you that you applied
+                the technique successfully?
+            </legend>
+
+            <div class="stage3-confidence-options">
+
+                {% for value, label in confidence_choices %}
+
+                <label class="stage3-confidence-choice">
+
+                    <input type="radio" name="confidence" value="{{ value }}" 
+                        {% if form_data.confidence == value|stringformat:"s" %} 
+                            checked 
+                        {% endif %} 
+                        required
+                    >
+
+                        <span>
+                            <strong>{{ value }}</strong>
+                            {{ label }}
+                        </span>
+
+                </label>
+
+                {% endfor %}
+
+            </div>
+
+        </fieldset>
+
+    </section>
+
+
+    <div class="stage2-submit-panel">
+
+        <div>
+            <strong>
+                Ready to submit Stage 3?
+            </strong>
+
+            <p>
+                Your simulated post, explanation and confidence
+                rating will be recorded.
+            </p>
+        </div>
+
+        <button class="button" type="submit">
+            Submit created post
+        </button>
+
+    </div>
+
+</form>
+
+{% endblock %}

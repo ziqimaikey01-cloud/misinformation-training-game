@@ -29,7 +29,17 @@ urlpatterns = [
         views.stage2_results,
         name="stage2_results",
     ),
-        path(
+    path(
+        "stage-3/",
+        views.stage3_create,
+        name="stage3_create",
+    ),
+    path(
+        "stage-3/result/",
+        views.stage3_result,
+        name="stage3_result",
+    ),
+    path(
         "assessment/<str:phase>/",
         views.assessment,
         name="assessment",

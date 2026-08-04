@@ -12,6 +12,7 @@ from .models import (
     FeedScenario,
     TrainingAttempt,
     TrainingItem,
+    ContentCreationAttempt,
 )
 
 CUE_CHOICES = [
@@ -36,6 +37,12 @@ VALID_ASSESSMENT_PHASES = {
 
 VALID_MODES = {"feedback", "reflection"}
 TRAINING_LENGTH = 5
+
+STAGE3_PROMPT = (
+    "A fictional university is considering a new attendance "
+    "policy for the next academic year. Create a simulated "
+    "social-media post about this fictional situation."
+)
 
 
 def select_next_training_item(current_level, answered_item_ids):
@@ -170,6 +177,17 @@ def home(request):
             request.session["stage2_completed"] = False
 
             return redirect("stage2_feed")
+
+        # Start Stage 3 as a new content-creation session.
+        if activity == "stage3":
+            request.session["participant_id"] = participant_id
+
+            request.session.pop(
+                "stage3_attempt_id",
+                None,
+            )
+
+            return redirect("stage3_create")
 
         if mode not in VALID_MODES:
             return render(
@@ -907,6 +925,191 @@ def stage2_results(request):
             "false_positives": false_positives,
             "false_negatives": false_negatives,
             "review_items": review_items,
+        },
+    )
+
+def stage3_create(request):
+    """
+    Display and process the Stage 3 content-creation task.
+    """
+
+    participant_id = request.session.get(
+        "participant_id"
+    )
+
+    if not participant_id:
+        return redirect("home")
+
+    technique_choices = [
+        value
+        for value, label in (
+            ContentCreationAttempt
+            .TECHNIQUE_CHOICES
+        )
+    ]
+
+    confidence_choices = [
+        value
+        for value, label in (
+            ContentCreationAttempt
+            .CONFIDENCE_CHOICES
+        )
+    ]
+
+    form_data = {
+        "selected_technique": "",
+        "post_content": "",
+        "technique_explanation": "",
+        "confidence": "",
+    }
+
+    errors = []
+
+    if request.method == "POST":
+        form_data = {
+            "selected_technique": (
+                request.POST.get(
+                    "selected_technique",
+                    "",
+                ).strip()
+            ),
+            "post_content": (
+                request.POST.get(
+                    "post_content",
+                    "",
+                ).strip()
+            ),
+            "technique_explanation": (
+                request.POST.get(
+                    "technique_explanation",
+                    "",
+                ).strip()
+            ),
+            "confidence": (
+                request.POST.get(
+                    "confidence",
+                    "",
+                ).strip()
+            ),
+        }
+
+        if (
+            form_data["selected_technique"]
+            not in technique_choices
+        ):
+            errors.append(
+                "Please select a misinformation "
+                "technique."
+            )
+
+        if not form_data["post_content"]:
+            errors.append(
+                "Please create a simulated post."
+            )
+
+        if len(form_data["post_content"]) < 20:
+            errors.append(
+                "The simulated post must contain "
+                "at least 20 characters."
+            )
+
+        if not form_data["technique_explanation"]:
+            errors.append(
+                "Please explain how the selected "
+                "technique was used."
+            )
+
+        try:
+            confidence = int(
+                form_data["confidence"]
+            )
+        except (TypeError, ValueError):
+            confidence = None
+
+        if confidence not in confidence_choices:
+            errors.append(
+                "Please select a confidence rating."
+            )
+
+        if not errors:
+            attempt = (
+                ContentCreationAttempt.objects.create(
+                    participant_id=participant_id,
+                    prompt_text=STAGE3_PROMPT,
+                    selected_technique=(
+                        form_data[
+                            "selected_technique"
+                        ]
+                    ),
+                    post_content=(
+                        form_data["post_content"]
+                    ),
+                    technique_explanation=(
+                        form_data[
+                            "technique_explanation"
+                        ]
+                    ),
+                    confidence=confidence,
+                )
+            )
+
+            request.session[
+                "stage3_attempt_id"
+            ] = attempt.id
+
+            return redirect("stage3_result")
+
+    return render(
+        request,
+        "game/stage3_create.html",
+        {
+            "participant_id": participant_id,
+            "prompt_text": STAGE3_PROMPT,
+            "technique_choices": (
+                ContentCreationAttempt
+                .TECHNIQUE_CHOICES
+            ),
+            "confidence_choices": (
+                ContentCreationAttempt
+                .CONFIDENCE_CHOICES
+            ),
+            "form_data": form_data,
+            "errors": errors,
+        },
+    )
+
+def stage3_result(request):
+    """
+    Display the participant's completed Stage 3 submission.
+    """
+
+    participant_id = request.session.get(
+        "participant_id"
+    )
+
+    attempt_id = request.session.get(
+        "stage3_attempt_id"
+    )
+
+    if not participant_id or not attempt_id:
+        return redirect("home")
+
+    attempt = (
+        ContentCreationAttempt.objects.filter(
+            id=attempt_id,
+            participant_id=participant_id,
+        ).first()
+    )
+
+    if not attempt:
+        return redirect("home")
+
+    return render(
+        request,
+        "game/stage3_result.html",
+        {
+            "participant_id": participant_id,
+            "attempt": attempt,
         },
     )
 
