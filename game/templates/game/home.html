@@ -18,13 +18,13 @@ Home - Misinformation Training Game
 
 
     {% if error %}
-    <p class="alert-incorrect">
+    <p class="alert-incorrect" role="alert">
         {{ error }}
     </p>
     {% endif %}
 
 
-    <form method="post">
+    <form method="post" novalidate>
         {% csrf_token %}
 
         <h2>Participant information</h2>

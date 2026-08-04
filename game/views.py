@@ -85,11 +85,21 @@ def select_next_training_item(current_level, answered_item_ids):
     )
 
 def home(request):
+    # Preserve the participant ID when returning to the home page.
+    participant_id = request.session.get(
+        "participant_id",
+        "",
+    )
+
     if request.method == "POST":
-        participant_id = request.POST.get(
+        submitted_participant_id = request.POST.get(
             "participant_id",
             "",
         ).strip()
+
+        # if submitted_participant_id:
+        #     participant_id = submitted_participant_id
+        participant_id = submitted_participant_id
 
         mode = request.POST.get("mode")
         activity = request.POST.get("activity")
@@ -100,6 +110,7 @@ def home(request):
                 "game/home.html",
                 {
                     "error": "Please enter a participant ID.",
+                    "participant_id": participant_id,
                 },
             )
 
@@ -214,7 +225,13 @@ def home(request):
 
         return redirect("task", mode=mode)
 
-    return render(request, "game/home.html")
+    return render(
+        request,
+        "game/home.html",
+        {
+            "participant_id": participant_id,
+        },
+    )
 
 
 def task(request, mode):
