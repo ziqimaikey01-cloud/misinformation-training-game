@@ -30,11 +30,7 @@ Stage 2 Results - Misinformation Training Game
 
     </div>
 
-    <progress
-        class="training-progress"
-        value="{{ total_posts }}"
-        max="{{ total_posts }}"
-    >
+    <progress class="training-progress" value="{{ total_posts }}" max="{{ total_posts }}">
     </progress>
 
 </section>
@@ -155,140 +151,131 @@ Stage 2 Results - Misinformation Training Game
 
             {% for item in review_items %}
 
-                <details
-                    class="review-item"
-                    {% if not item.is_correct %}
-                        open
-                    {% endif %}
-                >
+            <details class="review-item" {% if not item.is_correct %} open {% endif %}>
 
-                    <summary>
+                <summary>
 
-                        <span>
-                            Post {{ item.number }}
-                            ·
-                            {{ item.author }}
-                        </span>
+                    <span>
+                        Post {{ item.number }}
+                        ·
+                        {{ item.author }}
+                    </span>
 
 
-                        {% if item.is_correct %}
+                    {% if item.is_correct %}
 
-                            <span
-                                class="
+                    <span class="
                                     review-status
                                     review-status-correct
-                                "
-                            >
-                                Correct
-                            </span>
+                                ">
+                        Correct
+                    </span>
 
-                        {% else %}
+                    {% else %}
 
-                            <span
-                                class="
+                    <span class="
                                     review-status
                                     review-status-incorrect
-                                "
-                            >
-                                Review needed
+                                ">
+                        Review needed
+                    </span>
+
+                    {% endif %}
+
+                </summary>
+
+
+                <div class="review-content">
+
+                    <div class="review-social-post">
+
+                        <div class="post-account-line">
+
+                            <strong>
+                                {{ item.author }}
+                            </strong>
+
+                            <span class="post-handle">
+                                {{ item.handle }}
                             </span>
 
-                        {% endif %}
+                        </div>
 
-                    </summary>
+                        <p class="review-post">
+                            {{ item.content }}
+                        </p>
+
+                    </div>
 
 
-                    <div class="review-content">
+                    <div class="review-answer-grid">
 
-                        <div class="review-social-post">
+                        <div class="review-answer-box">
 
-                            <div class="post-account-line">
+                            <span class="review-label">
+                                Your judgement
+                            </span>
 
-                                <strong>
-                                    {{ item.author }}
-                                </strong>
-
-                                <span class="post-handle">
-                                    {{ item.handle }}
-                                </span>
-
-                            </div>
-
-                            <p class="review-post">
-                                {{ item.content }}
-                            </p>
+                            <strong>
+                                {% if item.selected_as_misinformation %}
+                                Misinformation
+                                {% else %}
+                                Appears reliable
+                                {% endif %}
+                            </strong>
 
                         </div>
 
 
-                        <div class="review-answer-grid">
+                        <div class="review-answer-box">
 
-                            <div class="review-answer-box">
+                            <span class="review-label">
+                                Correct classification
+                            </span>
 
-                                <span class="review-label">
-                                    Your judgement
-                                </span>
-
-                                <strong>
-                                    {% if item.selected_as_misinformation %}
-                                        Misinformation
-                                    {% else %}
-                                        Appears reliable
-                                    {% endif %}
-                                </strong>
-
-                            </div>
-
-
-                            <div class="review-answer-box">
-
-                                <span class="review-label">
-                                    Correct classification
-                                </span>
-
-                                <strong>
-                                    {% if item.is_misinformation %}
-                                        Misinformation
-                                    {% else %}
-                                        Reliable post
-                                    {% endif %}
-                                </strong>
-
-                            </div>
-
-
-                            <div class="review-answer-box">
-
-                                <span class="review-label">
-                                    Technique
-                                </span>
-
-                                <strong>
-                                    {% if item.technique %}
-                                        {{ item.technique }}
-                                    {% else %}
-                                        No misinformation technique
-                                    {% endif %}
-                                </strong>
-
-                            </div>
+                            <strong>
+                                {% if item.is_misinformation %}
+                                Misinformation
+                                {% else %}
+                                Reliable post
+                                {% endif %}
+                            </strong>
 
                         </div>
 
 
-                        <div class="review-explanation">
+                        <div class="review-answer-box">
 
-                            <h3>Explanation</h3>
+                            <span class="review-label">
+                                Technique
+                            </span>
 
-                            <p>
-                                {{ item.explanation }}
-                            </p>
+                            <strong>
+                                {% if item.technique %}
+                                {{ item.technique }}
+                                {% else %}
+                                No misinformation technique
+                                {% endif %}
+                            </strong>
 
                         </div>
 
                     </div>
 
-                </details>
+
+                    <div class="review-explanation">
+
+                        <h3>Explanation</h3>
+
+                        <p>
+                            {{ item.explanation }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </details>
 
             {% endfor %}
 
@@ -297,14 +284,33 @@ Stage 2 Results - Misinformation Training Game
     </section>
 
 
+    {% if evaluation_active %}
+
+    <form method="post" action="{% url 'home' %}">
+        {% csrf_token %}
+
+        <input type="hidden" name="participant_id" value="{{ participant_id }}">
+
+        <button class="button" type="submit" name="activity" value="stage3">
+            Continue to Stage 3
+        </button>
+    </form>
+
     <p>
-        <a
-            class="button"
-            href="{% url 'home' %}"
-        >
+        <a class="secondary-link" href="{% url 'home' %}">
+            Leave evaluation and return home
+        </a>
+    </p>
+
+    {% else %}
+
+    <p>
+        <a class="button" href="{% url 'home' %}">
             Return to home
         </a>
     </p>
+
+    {% endif %}
 
 </section>
 

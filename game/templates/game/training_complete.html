@@ -225,11 +225,33 @@ Training Completed
 
     {% endif %}
 
+    {% if evaluation_active %}
+
+    <form method="post" action="{% url 'home' %}">
+        {% csrf_token %}
+
+        <input type="hidden" name="participant_id" value="{{ participant_id }}">
+
+        <button class="button" type="submit" name="activity" value="stage2">
+            Continue to Stage 2
+        </button>
+    </form>
+
+    <p>
+        <a class="secondary-link" href="{% url 'home' %}">
+            Leave evaluation and return home
+        </a>
+    </p>
+
+    {% else %}
+
     <p>
         <a class="button" href="{% url 'home' %}">
             Return to home
         </a>
     </p>
+
+    {% endif %}
 </section>
 
 {% endblock %}

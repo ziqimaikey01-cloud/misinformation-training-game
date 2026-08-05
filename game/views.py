@@ -44,6 +44,21 @@ STAGE3_PROMPT = (
     "social-media post about this fictional situation."
 )
 
+def initialise_stage1_session(request, mode):
+    """
+    Initialise a new Stage 1 session for the assigned
+    evaluation condition.
+    """
+
+    request.session["training_session_id"] = str(
+        uuid.uuid4()
+    )
+    request.session["training_mode"] = mode
+    request.session["current_level"] = 1
+    request.session["current_score"] = 0
+    request.session["answered_item_ids"] = []
+    request.session["questions_completed"] = 0
+
 
 def select_next_training_item(current_level, answered_item_ids):
     """
@@ -128,6 +143,7 @@ def home(request):
             )
 
         # Start a new pre-test / post-test evaluation session.
+
         if activity == "evaluation":
             evaluation_uuid = uuid.uuid4()
 
@@ -137,6 +153,14 @@ def home(request):
             else:
                 pre_form = "B"
                 post_form = "A"
+
+            # Use a separate bit of the UUID so that
+            # assessment form order and training mode are
+            # not directly tied to each other.
+            if (evaluation_uuid.int // 2) % 2 == 0:
+                assigned_mode = "feedback"
+            else:
+                assigned_mode = "reflection"
 
             request.session["participant_id"] = (
                 participant_id
@@ -154,15 +178,61 @@ def home(request):
                 post_form
             )
 
-            request.session["evaluation_pre_completed"] = (
-                False
-            )
+            request.session[
+                "evaluation_training_mode"
+            ] = assigned_mode
 
-            request.session["evaluation_post_completed"] = (
-                False
-            )
+            request.session[
+                "evaluation_pre_completed"
+            ] = False
+
+            request.session[
+                "evaluation_stage1_completed"
+            ] = False
+
+            request.session[
+                "evaluation_stage2_completed"
+            ] = False
+
+            request.session[
+                "evaluation_stage3_completed"
+            ] = False
+
+            request.session[
+                "evaluation_post_completed"
+            ] = False
 
             request.session["evaluation_active"] = True
+
+            # Remove previous standalone activity state.
+            request.session.pop(
+                "training_session_id",
+                None,
+            )
+            request.session.pop(
+                "training_mode",
+                None,
+            )
+            request.session.pop(
+                "answered_item_ids",
+                None,
+            )
+            request.session.pop(
+                "questions_completed",
+                None,
+            )
+            request.session.pop(
+                "stage2_session_id",
+                None,
+            )
+            request.session.pop(
+                "stage2_scenario_id",
+                None,
+            )
+            request.session.pop(
+                "stage3_attempt_id",
+                None,
+            )
 
             return redirect(
                 "assessment",
@@ -515,6 +585,18 @@ def training_complete(request, mode):
             mode=mode,
         )
 
+    # Record that Stage 1 has been completed as part of
+    # the controlled evaluation sequence.
+    evaluation_active = request.session.get(
+        "evaluation_active",
+        False,
+    )
+
+    if evaluation_active:
+        request.session[
+            "evaluation_stage1_completed"
+        ] = True
+
     total_items = questions_completed
 
     mode_label = (
@@ -584,6 +666,7 @@ def training_complete(request, mode):
             "current_level": current_level,
             "current_score": current_score,
             "review_items": review_items,
+            "evaluation_active": evaluation_active,
         },
     )
 
@@ -811,6 +894,16 @@ def stage2_feed(request):
 
         request.session["stage2_completed"] = True
 
+        # Record that Stage 2 has been completed as part of
+        # the controlled evaluation sequence.
+        if request.session.get(
+            "evaluation_active",
+            False,
+        ):
+            request.session[
+                "evaluation_stage2_completed"
+            ] = True
+
         return redirect("stage2_results")
 
     return render(
@@ -928,6 +1021,11 @@ def stage2_results(request):
         1,
     )
 
+    evaluation_active = request.session.get(
+        "evaluation_active",
+        False,
+    )
+
     return render(
         request,
         "game/stage2_results.html",
@@ -942,6 +1040,7 @@ def stage2_results(request):
             "false_positives": false_positives,
             "false_negatives": false_negatives,
             "review_items": review_items,
+            "evaluation_active": evaluation_active,
         },
     )
 
@@ -1074,6 +1173,16 @@ def stage3_create(request):
                 "stage3_attempt_id"
             ] = attempt.id
 
+            # Record completion of Stage 3 when this task is
+            # part of the controlled evaluation sequence.
+            if request.session.get(
+                "evaluation_active",
+                False,
+            ):
+                request.session[
+                    "evaluation_stage3_completed"
+                ] = True
+
             return redirect("stage3_result")
 
     return render(
@@ -1121,12 +1230,18 @@ def stage3_result(request):
     if not attempt:
         return redirect("home")
 
+    evaluation_active = request.session.get(
+        "evaluation_active",
+        False,
+    )
+
     return render(
         request,
         "game/stage3_result.html",
         {
             "participant_id": participant_id,
             "attempt": attempt,
+            "evaluation_active": evaluation_active,
         },
     )
 
@@ -1238,7 +1353,27 @@ def assessment(request, phase):
             "evaluation_pre_completed"
         ] = True
 
-        return redirect("home")
+        assigned_mode = request.session.get(
+            "evaluation_training_mode"
+        )
+
+        if assigned_mode not in VALID_MODES:
+            return redirect("home")
+
+        # Do not create another Stage 1 session when the
+        # completed pre-test page is refreshed.
+        if not request.session.get(
+            "training_session_id"
+        ):
+            initialise_stage1_session(
+                request,
+                assigned_mode,
+            )
+
+        return redirect(
+            "task",
+            mode=assigned_mode,
+        )
 
     phase_label = (
         "Pre-test"
@@ -1426,10 +1561,22 @@ def assessment(request, phase):
                 "evaluation_pre_completed"
             ] = True
 
-            # This temporarily returns to the home page.
-            # The controlled Stage 1 → Stage 2 → Stage 3
-            # sequence will be connected after all stages exist.
-            return redirect("home")
+            assigned_mode = request.session.get(
+                "evaluation_training_mode"
+            )
+
+            if assigned_mode not in VALID_MODES:
+                return redirect("home")
+
+            initialise_stage1_session(
+                request,
+                assigned_mode,
+            )
+
+            return redirect(
+                "task",
+                mode=assigned_mode,
+            )
 
         request.session[
             "evaluation_post_completed"
