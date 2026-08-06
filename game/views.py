@@ -270,6 +270,69 @@ def home(request):
 
             return redirect("stage3_create")
 
+        # Prevent standalone Stage 1 activities from
+        # bypassing an unfinished controlled evaluation.
+        if (
+            mode in VALID_MODES
+            and request.session.get(
+                "evaluation_active",
+                False,
+            )
+            and not request.session.get(
+                "evaluation_post_completed",
+                False,
+            )
+        ):
+            if not request.session.get(
+                "evaluation_pre_completed",
+                False,
+            ):
+                return redirect(
+                    "assessment",
+                    phase="pre",
+                )
+
+            assigned_mode = request.session.get(
+                "evaluation_training_mode"
+            )
+
+            if assigned_mode not in VALID_MODES:
+                return redirect("home")
+
+            if not request.session.get(
+                "evaluation_stage1_completed",
+                False,
+            ):
+                if not request.session.get(
+                    "training_session_id"
+                ):
+                    initialise_stage1_session(
+                        request,
+                        assigned_mode,
+                    )
+
+                return redirect(
+                    "task",
+                    mode=assigned_mode,
+                )
+
+            if not request.session.get(
+                "evaluation_stage2_completed",
+                False,
+            ):
+                return redirect("stage2_feed")
+
+            if not request.session.get(
+                "evaluation_stage3_completed",
+                False,
+            ):
+                return redirect("stage3_create")
+
+            return redirect(
+                "assessment",
+                phase="post",
+            )
+
         if mode not in VALID_MODES:
             return render(
                 request,
@@ -324,8 +387,8 @@ def task(request, mode):
         0,
     )
 
-    # A participant must begin through the home page.
-    # This also prevents changing mode in the URL during a session.
+    # A valid Stage 1 session must already exist, and the
+    # URL mode must match the mode stored for that session.
     if (
         not participant_id
         or not session_id
@@ -760,6 +823,51 @@ def stage2_feed(request):
     if not participant_id:
         return redirect("home")
 
+    # Prevent participants in the controlled evaluation
+    # from entering Stage 2 before completing Stage 1.
+    if (
+        request.session.get(
+            "evaluation_active",
+            False,
+        )
+        and not request.session.get(
+            "evaluation_stage1_completed",
+            False,
+        )
+    ):
+        # A participant who has not completed the pre-test
+        # must return to the beginning of the evaluation.
+        if not request.session.get(
+            "evaluation_pre_completed",
+            False,
+        ):
+            return redirect(
+                "assessment",
+                phase="pre",
+            )
+
+        assigned_mode = request.session.get(
+            "evaluation_training_mode"
+        )
+
+        if assigned_mode not in VALID_MODES:
+            return redirect("home")
+
+        # Recover the assigned Stage 1 session if its
+        # technical session state is missing.
+        if not request.session.get(
+            "training_session_id"
+        ):
+            initialise_stage1_session(
+                request,
+                assigned_mode,
+            )
+
+        return redirect(
+            "task",
+            mode=assigned_mode,
+        )
+
     scenario = select_active_feed_scenario()
 
     if scenario is None:
@@ -1056,6 +1164,26 @@ def stage3_create(request):
     if not participant_id:
         return redirect("home")
 
+    # Prevent participants in the controlled evaluation
+    # from entering Stage 3 before completing Stage 2.
+    if request.session.get(
+        "evaluation_active",
+        False,
+    ):
+        if not request.session.get(
+            "evaluation_stage2_completed",
+            False,
+        ):
+            return redirect("stage2_feed")
+
+        # Prevent duplicate Stage 3 submissions by
+        # returning completed participants to their result.
+        if request.session.get(
+            "evaluation_stage3_completed",
+            False,
+        ):
+            return redirect("stage3_result")
+
     technique_choices = [
         value
         for value, label in (
@@ -1301,18 +1429,39 @@ def assessment(request, phase):
     ):
         return redirect("home")
 
-    # The post-test cannot be accessed before the pre-test.
-    if (
-        phase == "post"
-        and not request.session.get(
+    # Enforce the controlled evaluation sequence before
+    # allowing access to the post-test.
+    if phase == "post":
+        if not request.session.get(
             "evaluation_pre_completed",
             False,
-        )
-    ):
-        return redirect(
-            "assessment",
-            phase="pre",
-        )
+        ):
+            return redirect(
+                "assessment",
+                phase="pre",
+            )
+
+        if request.session.get(
+            "evaluation_active",
+            False,
+        ):
+            if not request.session.get(
+                "evaluation_stage1_completed",
+                False,
+            ):
+                return redirect("stage2_feed")
+
+            if not request.session.get(
+                "evaluation_stage2_completed",
+                False,
+            ):
+                return redirect("stage2_feed")
+
+            if not request.session.get(
+                "evaluation_stage3_completed",
+                False,
+            ):
+                return redirect("stage3_create")
 
     items = list(
         AssessmentItem.objects.filter(
@@ -1742,6 +1891,12 @@ def evaluation_results(request):
             "assessment",
             phase="post",
         )
+
+    # Keep the session completion flag consistent with
+    # the post-test attempts already stored in the database.
+    request.session[
+        "evaluation_post_completed"
+    ] = True
 
     pre_summary = summarise_assessment_attempts(
         pre_attempts
