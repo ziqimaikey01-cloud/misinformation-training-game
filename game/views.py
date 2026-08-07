@@ -145,6 +145,69 @@ def home(request):
         # Start a new pre-test / post-test evaluation session.
 
         if activity == "evaluation":
+
+            # Resume an unfinished controlled evaluation instead
+            # of replacing it with a new evaluation session.
+            if (
+                request.session.get(
+                    "evaluation_active",
+                    False,
+                )
+                and not request.session.get(
+                    "evaluation_post_completed",
+                    False,
+                )
+            ):
+                if not request.session.get(
+                    "evaluation_pre_completed",
+                    False,
+                ):
+                    return redirect(
+                        "assessment",
+                        phase="pre",
+                    )
+
+                assigned_mode = request.session.get(
+                    "evaluation_training_mode"
+                )
+
+                if assigned_mode not in VALID_MODES:
+                    return redirect("home")
+
+                if not request.session.get(
+                    "evaluation_stage1_completed",
+                    False,
+                ):
+                    if not request.session.get(
+                        "training_session_id"
+                    ):
+                        initialise_stage1_session(
+                            request,
+                            assigned_mode,
+                        )
+
+                    return redirect(
+                        "task",
+                        mode=assigned_mode,
+                    )
+
+                if not request.session.get(
+                    "evaluation_stage2_completed",
+                    False,
+                ):
+                    return redirect("stage2_feed")
+
+                if not request.session.get(
+                    "evaluation_stage3_completed",
+                    False,
+                ):
+                    return redirect("stage3_create")
+
+                return redirect(
+                    "assessment",
+                    phase="post",
+                )
+
             evaluation_uuid = uuid.uuid4()
 
             if evaluation_uuid.int % 2 == 0:
@@ -614,7 +677,7 @@ def training_complete(request, mode):
         0,
     )
 
-    
+
     if (
         not participant_id
         or not session_id
