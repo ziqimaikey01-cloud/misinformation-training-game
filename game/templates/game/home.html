@@ -53,6 +53,38 @@ Home - Misinformation Training Game
                     Pre-test and post-test
                 </span>
 
+                {% if request.session.evaluation_active and not request.session.evaluation_post_completed %}
+
+                <h3>Resume your evaluation</h3>
+
+                <p>
+                    You already have an unfinished evaluation session.
+                    Continue from the point where you previously stopped.
+                </p>
+
+                <p class="post-meta">
+                    Current stage:
+                    <strong>
+                        {% if not request.session.evaluation_pre_completed %}
+                        Pre-test
+                        {% elif not request.session.evaluation_stage1_completed %}
+                        Stage 1 training
+                        {% elif not request.session.evaluation_stage2_completed %}
+                        Stage 2 simulated feed
+                        {% elif not request.session.evaluation_stage3_completed %}
+                        Stage 3 content creation
+                        {% else %}
+                        Post-test
+                        {% endif %}
+                    </strong>
+                </p>
+
+                <button class="button" type="submit" name="activity" value="evaluation">
+                    Resume evaluation
+                </button>
+
+                {% else %}
+
                 <h3>Start the complete evaluation</h3>
 
                 <p>
@@ -69,6 +101,8 @@ Home - Misinformation Training Game
                 <button class="button" type="submit" name="activity" value="evaluation">
                     Start pre-test
                 </button>
+
+                {% endif %}
 
             </div>
 
