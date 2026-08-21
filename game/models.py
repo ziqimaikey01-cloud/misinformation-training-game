@@ -477,17 +477,17 @@ class ContentCreationAttempt(models.Model):
             "Conspiracy framing",
             "Conspiracy framing",
         ),
-        (
-            "Polarisation",
-            "Polarisation",
-        ),
+        # (
+        #     "Polarisation",
+        #     "Polarisation",
+        # ),
         (
             "Clickbait language",
             "Clickbait language",
         ),
         (
-            "Unverifiable source cue",
-            "Unverifiable source cue",
+            "Source cue",
+            "Source cue",
         ),
     ]
 

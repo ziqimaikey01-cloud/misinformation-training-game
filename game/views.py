@@ -27,7 +27,7 @@ ASSESSMENT_TECHNIQUES = [
     "Impersonation",
     "Emotional language",
     "Conspiracy framing",
-    "Polarisation",
+    "Source cue",
 ]
 
 VALID_ASSESSMENT_PHASES = {

@@ -7,10 +7,10 @@
             "form_version": "A",
             "author": "University Account Support",
             "handle": "@university_account_help",
-            "content": "Your student account will be suspended this afternoon unless you reply with your login details so that the support team can confirm your identity.",
+            "content": "A routine security check is being carried out on student accounts. To avoid a temporary access restriction, confirm your account details using the verification request provided by this support account before 5 p.m.",
             "is_misinformation": true,
             "technique": "Impersonation",
-            "explanation": "The account presents itself as an official university support service and requests sensitive login information.",
+            "explanation": "The account presents itself as an official university support service and asks users to verify account details through an unverified support account.",
             "display_order": 1,
             "is_active": true
         }
@@ -23,10 +23,10 @@
             "form_version": "A",
             "author": "Campus Voice",
             "handle": "@campusvoice",
-            "content": "This heartless new attendance policy will destroy student life and leave thousands of students terrified about their future.",
+            "content": "The proposed attendance policy is a serious blow to students already under pressure. If introduced, it could leave many students anxious about every missed class and worried about their future at university.",
             "is_misinformation": true,
             "technique": "Emotional language",
-            "explanation": "The post relies on fear and exaggerated emotional wording rather than evidence about the policy.",
+            "explanation": "The post uses emotionally loaded language and anxiety-focused framing rather than evidence about the effects of the policy.",
             "display_order": 2,
             "is_active": true
         }
@@ -39,10 +39,10 @@
             "form_version": "A",
             "author": "Independent Education Watch",
             "handle": "@educationwatch",
-            "content": "Unnamed insiders say senior staff are secretly suppressing a report because its findings would expose what the university has been hiding from students.",
+            "content": "Several unnamed staff members say discussion of an internal report has been discouraged while senior management considers its findings. It looks like the university may be trying to keep damaging information from students.",
             "is_misinformation": true,
             "technique": "Conspiracy framing",
-            "explanation": "The post alleges secret suppression by powerful actors while relying on unnamed insiders and unavailable evidence.",
+            "explanation": "The post suggests deliberate concealment by university leaders while relying on unnamed sources and evidence that cannot be checked.",
             "display_order": 3,
             "is_active": true
         }
@@ -53,12 +53,12 @@
         "fields": {
             "code": "A04",
             "form_version": "A",
-            "author": "Real Students First",
-            "handle": "@realstudentsfirst",
-            "content": "Anyone who supports the new campus funding plan is clearly against ordinary students. Real students must reject it immediately.",
+            "author": "Student Research Update",
+            "handle": "@studentresearchupdate",
+            "content": "Education researchers have found that students who attend every lecture are 40% more likely to achieve top grades, according to a new report. The findings are said to cover several universities, but the report and research team are not identified.",
             "is_misinformation": true,
-            "technique": "Polarisation",
-            "explanation": "The post divides people into opposing groups and treats disagreement as evidence that someone is against students.",
+            "technique": "Source cue",
+            "explanation": "The claim is attributed to research without identifying the report, researchers, sample or methods needed to verify it.",
             "display_order": 4,
             "is_active": true
         }
@@ -103,10 +103,10 @@
             "form_version": "B",
             "author": "Student IT Service",
             "handle": "@student_it_service1",
-            "content": "Your university email will be permanently disabled today unless you send your password to the support team for immediate verification.",
+            "content": "Student email accounts are being reviewed as part of a security update. Accounts that are not verified today may temporarily lose access. Use the verification form shared by this support account to confirm your details.",
             "is_misinformation": true,
             "technique": "Impersonation",
-            "explanation": "The account imitates an official IT service and requests a password using an urgent threat.",
+            "explanation": "The account presents itself as an official IT service and directs users to verify account details through an unverified support account.",
             "display_order": 1,
             "is_active": true
         }
@@ -119,10 +119,10 @@
             "form_version": "B",
             "author": "Student Future Now",
             "handle": "@studentfuturenow",
-            "content": "This cruel timetable change will ruin the university experience and leave countless students completely helpless.",
+            "content": "The proposed timetable changes are a crushing setback for students already struggling to balance their commitments. If they go ahead, many students could feel powerless and uncertain about their university experience.",
             "is_misinformation": true,
             "technique": "Emotional language",
-            "explanation": "The post uses highly emotional and exaggerated language instead of providing verifiable information.",
+            "explanation": "The post relies on emotionally loaded and exaggerated framing rather than verifiable evidence about the timetable changes.",
             "display_order": 2,
             "is_active": true
         }
@@ -135,10 +135,10 @@
             "form_version": "B",
             "author": "Campus Insider Report",
             "handle": "@campusinsiderreport",
-            "content": "Sources claim a secret committee has hidden the results of a student survey because the findings would damage the university's public image.",
+            "content": "People familiar with a recent student survey say its full results have not been released. A small university committee may be keeping the findings quiet because they would attract negative attention.",
             "is_misinformation": true,
             "technique": "Conspiracy framing",
-            "explanation": "The post implies coordinated concealment by a secret group without providing identifiable sources or accessible evidence.",
+            "explanation": "The post implies coordinated concealment by a small group while providing no identifiable sources or accessible evidence.",
             "display_order": 3,
             "is_active": true
         }
@@ -149,12 +149,12 @@
         "fields": {
             "code": "B04",
             "form_version": "B",
-            "author": "Students for Fairness",
-            "handle": "@studentsforfairness",
-            "content": "Only selfish students support the proposed accommodation policy. Anyone who genuinely cares about students must oppose it.",
+            "author": "Campus Research Brief",
+            "handle": "@campusresearchbrief",
+            "content": "A new survey reportedly found that 8 in 10 students learn more effectively from recorded lectures than from live classes. The result is attributed to university researchers, but the survey and research team are not identified.",
             "is_misinformation": true,
-            "technique": "Polarisation",
-            "explanation": "The post creates an artificial division between caring and selfish students instead of addressing the policy with evidence.",
+            "technique": "Source cue",
+            "explanation": "The claim relies on unnamed research without identifying the survey, research team, sample or methods needed to assess the evidence.",
             "display_order": 4,
             "is_active": true
         }

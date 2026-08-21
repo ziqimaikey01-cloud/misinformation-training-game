@@ -114,10 +114,10 @@
             "code": "FP007",
             "author": "Independent Campus Research",
             "handle": "@campusresearchdaily",
-            "content": "A secret report proves that most students who attend morning lectures receive higher final grades. Experts say the evidence is undeniable, although the report has not been published.",
+            "content": "A new study reportedly found that students who attend morning lectures receive higher final grades. The findings are attributed to education experts, but the report, researchers and study sample are not identified.",
             "is_misinformation": true,
-            "technique": "Unverifiable source cue",
-            "explanation": "The claim depends on unnamed experts and an unpublished report, so readers cannot verify the evidence.",
+            "technique": "Source cue",
+            "explanation": "The claim relies on unnamed research and experts without identifying the report, researchers, sample or methods needed to verify the evidence.",
             "display_order": 7,
             "is_active": true
         }
@@ -144,12 +144,12 @@
         "fields": {
             "scenario": 1,
             "code": "FP009",
-            "author": "Students Against Fees",
-            "handle": "@studentsagainstfees",
-            "content": "Anyone who supports the new funding proposal clearly does not care about students. Real students must oppose it immediately.",
+            "author": "Student Funding Watch",
+            "handle": "@studentfundingwatch",
+            "content": "BREAKING: The new funding proposal could completely change student life. The detail everyone is talking about is being ignored — find out what they do not want you to notice.",
             "is_misinformation": true,
-            "technique": "Polarisation",
-            "explanation": "The post divides people into opposing groups and dismisses disagreement instead of addressing the proposal with evidence.",
+            "technique": "Clickbait language",
+            "explanation": "The post uses dramatic headlines, vague claims and curiosity-provoking wording to attract attention without providing evidence about the proposal.",
             "display_order": 9,
             "is_active": true
         }
