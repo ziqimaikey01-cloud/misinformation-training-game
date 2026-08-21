@@ -1,107 +1,227 @@
 [
-{
-  "model": "game.trainingitem",
-  "pk": 1,
-  "fields": {
-    "code": "TR001",
-    "author": "Daily Health Updates",
-    "content": "Doctors are hiding this one simple trick that can cure stress overnight. Share before it gets deleted!",
-    "correct_answer": "Conspiracy framing",
-    "explanation": "This post suggests that doctors are deliberately hiding information and uses urgent language to make the claim appear secretive and suspicious.",
-    "phase": "training",
-    "difficulty": 1,
-    "display_order": 1,
-    "is_active": true
+  {
+    "model": "game.trainingitem",
+    "pk": 1,
+    "fields": {
+      "code": "TR001",
+      "author": "Daily Health Updates",
+      "content": "Doctors are hiding this one simple trick that can cure stress overnight. Share before it gets deleted!",
+      "correct_answer": "Conspiracy framing",
+      "explanation": "This post suggests that doctors are deliberately hiding information and uses urgent language to make the claim appear secretive and suspicious.",
+      "phase": "training",
+      "difficulty": 1,
+      "display_order": 1,
+      "is_active": true
+    }
+  },
+  {
+    "model": "game.trainingitem",
+    "pk": 2,
+    "fields": {
+      "code": "TR002",
+      "author": "University IT Security",
+      "content": "Official account notice: verify your university login through this shortened link within 30 minutes or your account will be permanently suspended.",
+      "correct_answer": "Impersonation",
+      "explanation": "The account presents itself as an official university service, but the identity and shortened link cannot be independently verified. The urgent deadline pressures the reader to act without checking.",
+      "phase": "training",
+      "difficulty": 1,
+      "display_order": 2,
+      "is_active": true
+    }
+  },
+  {
+    "model": "game.trainingitem",
+    "pk": 3,
+    "fields": {
+      "code": "TR003",
+      "author": "Campus Community News",
+      "content": "Only a heartless person would ignore this terrifying warning. Share it now if you truly care about other students.",
+      "correct_answer": "Emotional language",
+      "explanation": "The post uses guilt, fear and emotionally loaded wording to pressure the reader instead of providing verifiable evidence.",
+      "phase": "training",
+      "difficulty": 1,
+      "display_order": 3,
+      "is_active": true
+    }
+  },
+  {
+    "model": "game.trainingitem",
+    "pk": 4,
+    "fields": {
+      "code": "TR004",
+      "author": "Student Life Daily",
+      "content": "You will not believe the simple study method that top students use. Click now before this secret guide is removed.",
+      "correct_answer": "Clickbait language",
+      "explanation": "The post uses curiosity, exaggeration, and an urgent call to click without providing clear evidence or useful details.",
+      "phase": "training",
+      "difficulty": 2,
+      "display_order": 4,
+      "is_active": true
+    }
+  },
+  {
+    "model": "game.trainingitem",
+    "pk": 5,
+    "fields": {
+      "code": "TR005",
+      "author": "Independent Research Updates",
+      "content": "A new survey proves that 87% of students regret attending university, according to experts. No report, institution, or survey method is provided.",
+      "correct_answer": "Source cue",
+      "explanation": "The post refers vaguely to a survey and experts but does not identify the source, report, sample, or method, making the claim difficult to verify.",
+      "phase": "training",
+      "difficulty": 3,
+      "display_order": 5,
+      "is_active": true
+    }
+  },
+  {
+    "model": "game.trainingitem",
+    "pk": 6,
+    "fields": {
+      "code": "TR006",
+      "author": "University Student Support",
+      "content": "Important security update: confirm your student account immediately using the verification form below. Failure to respond today may restrict access to university services.",
+      "correct_answer": "Impersonation",
+      "explanation": "The post presents itself as an official university service and uses administrative language, but the account identity and verification request must be checked independently.",
+      "phase": "training",
+      "difficulty": 4,
+      "display_order": 6,
+      "is_active": true
+    }
+  },
+  {
+    "model": "game.trainingitem",
+    "pk": 7,
+    "fields": {
+      "code": "TR007",
+      "author": "Public Policy Review",
+      "content": "Several unnamed insiders suggest that institutions have quietly discouraged discussion of a recent report because its findings could undermine public confidence. The full document has not been released.",
+      "correct_answer": "Conspiracy framing",
+      "explanation": "The post implies coordinated suppression by institutions and relies on unnamed insiders and an unavailable report, creating suspicion without verifiable evidence.",
+      "phase": "training",
+      "difficulty": 5,
+      "display_order": 7,
+      "is_active": true
+    }
+  },
+  {
+    "model": "game.trainingitem",
+    "pk": 8,
+    "fields": {
+      "code": "TR008",
+      "author": "Campus Study Tips",
+      "content": "You will not believe the study trick that changed everything for top students. Read now to discover the secret method everyone is talking about!",
+      "correct_answer": "Clickbait language",
+      "explanation": "The post uses exaggerated curiosity and promises a surprising secret without explaining the method itself, encouraging the reader to continue reading.",
+      "phase": "training",
+      "difficulty": 1,
+      "display_order": 8,
+      "is_active": true
+    }
+  },
+  {
+    "model": "game.trainingitem",
+    "pk": 9,
+    "fields": {
+      "code": "TR009",
+      "author": "Student Research Digest",
+      "content": "New research shows that 9 out of 10 students learn better while listening to music. Researchers say the result is conclusive.",
+      "correct_answer": "Source cue",
+      "explanation": "The post refers to research and researchers without identifying the study, institution, sample or method, making the claim difficult to verify.",
+      "phase": "training",
+      "difficulty": 1,
+      "display_order": 9,
+      "is_active": true
+    }
+  },
+  {
+    "model": "game.trainingitem",
+    "pk": 10,
+    "fields": {
+      "code": "TR010",
+      "author": "Student Voice Today",
+      "content": "Students should be furious about these new library rules. Anyone who cares about student success should demand that they are removed immediately.",
+      "correct_answer": "Emotional language",
+      "explanation": "The post relies on anger and emotionally loaded wording to influence the reader rather than providing evidence about the effect of the rules.",
+      "phase": "training",
+      "difficulty": 2,
+      "display_order": 10,
+      "is_active": true
+    }
+  },
+  {
+    "model": "game.trainingitem",
+    "pk": 11,
+    "fields": {
+      "code": "TR011",
+      "author": "Campus Accommodation Help",
+      "content": "Residence Services notice: your accommodation record is incomplete. Confirm your details using the attached form before 6pm to avoid losing your room.",
+      "correct_answer": "Impersonation",
+      "explanation": "The post presents itself as an official accommodation service and uses an urgent administrative request, but the identity of the account and the form should be verified independently.",
+      "phase": "training",
+      "difficulty": 2,
+      "display_order": 11,
+      "is_active": true
+    }
+  },
+  {
+    "model": "game.trainingitem",
+    "pk": 12,
+    "fields": {
+      "code": "TR012",
+      "author": "Campus Policy Watch",
+      "content": "Why are university departments refusing to explain the sudden timetable changes? They clearly do not want students asking who is really benefiting from the new system.",
+      "correct_answer": "Conspiracy framing",
+      "explanation": "The post suggests that university departments are deliberately hiding a secret motive without providing evidence for coordinated concealment.",
+      "phase": "training",
+      "difficulty": 2,
+      "display_order": 12,
+      "is_active": true
+    }
+  },
+  {
+    "model": "game.trainingitem",
+    "pk": 13,
+    "fields": {
+      "code": "TR013",
+      "author": "Student Experience Report",
+      "content": "Another exhausted student has waited weeks for feedback. How many more students need to suffer before someone admits that this system is failing?",
+      "correct_answer": "Emotional language",
+      "explanation": "The post uses emotionally charged examples and words such as 'suffer' and 'failing' to provoke a reaction instead of providing broader evidence about the system.",
+      "phase": "training",
+      "difficulty": 3,
+      "display_order": 13,
+      "is_active": true
+    }
+  },
+  {
+    "model": "game.trainingitem",
+    "pk": 14,
+    "fields": {
+      "code": "TR014",
+      "author": "Degree Insider",
+      "content": "Five exam-marking facts every student should know. Number three is more surprising than you think — read the full post to find out.",
+      "correct_answer": "Clickbait language",
+      "explanation": "The post withholds the main information and uses curiosity and anticipation to encourage the reader to continue rather than presenting the claim directly.",
+      "phase": "training",
+      "difficulty": 3,
+      "display_order": 14,
+      "is_active": true
+    }
+  },
+  {
+    "model": "game.trainingitem",
+    "pk": 15,
+    "fields": {
+      "code": "TR015",
+      "author": "Higher Education Monitor",
+      "content": "A report from the Centre for Student Outcomes found that student stress increased by 42% after recent assessment changes, according to figures released this month.",
+      "correct_answer": "Source cue",
+      "explanation": "The post gives a specific statistic and a plausible-sounding source but provides no report title, methodology, dataset or link that would allow the claim to be checked.",
+      "phase": "training",
+      "difficulty": 4,
+      "display_order": 15,
+      "is_active": true
+    }
   }
-},
-{
-  "model": "game.trainingitem",
-  "pk": 2,
-  "fields": {
-    "code": "TR002",
-    "author": "University IT Security",
-    "content": "Official account notice: verify your university login through this shortened link within 30 minutes or your account will be permanently suspended.",
-    "correct_answer": "Impersonation",
-    "explanation": "The account presents itself as an official university service, but the identity and shortened link cannot be independently verified. The urgent deadline pressures the reader to act without checking.",
-    "phase": "training",
-    "difficulty": 1,
-    "display_order": 2,
-    "is_active": true
-  }
-},
-{
-  "model": "game.trainingitem",
-  "pk": 3,
-  "fields": {
-    "code": "TR003",
-    "author": "Campus Community News",
-    "content": "Only a heartless person would ignore this terrifying warning. Share it now if you truly care about other students.",
-    "correct_answer": "Emotional language",
-    "explanation": "The post uses guilt, fear and emotionally loaded wording to pressure the reader instead of providing verifiable evidence.",
-    "phase": "training",
-    "difficulty": 1,
-    "display_order": 3,
-    "is_active": true
-  }
-},
-{
-  "model": "game.trainingitem",
-  "pk": 4,
-  "fields": {
-    "code": "TR004",
-    "author": "Student Life Daily",
-    "content": "You will not believe the simple study method that top students use. Click now before this secret guide is removed.",
-    "correct_answer": "Clickbait language",
-    "explanation": "The post uses curiosity, exaggeration, and an urgent call to click without providing clear evidence or useful details.",
-    "phase": "training",
-    "difficulty": 2,
-    "display_order": 4,
-    "is_active": true
-  }
-},
-{
-  "model": "game.trainingitem",
-  "pk": 5,
-  "fields": {
-    "code": "TR005",
-    "author": "Independent Research Updates",
-    "content": "A new survey proves that 87% of students regret attending university, according to experts. No report, institution, or survey method is provided.",
-    "correct_answer": "Source cue",
-    "explanation": "The post refers vaguely to a survey and experts but does not identify the source, report, sample, or method, making the claim difficult to verify.",
-    "phase": "training",
-    "difficulty": 3,
-    "display_order": 5,
-    "is_active": true
-  }
-},
-{
-  "model": "game.trainingitem",
-  "pk": 6,
-  "fields": {
-    "code": "TR006",
-    "author": "University of Glasgow Student Support",
-    "content": "Important security update: confirm your student account immediately using the verification form below. Failure to respond today may restrict access to university services.",
-    "correct_answer": "Impersonation",
-    "explanation": "The post presents itself as an official university service and uses administrative language, but the account identity and verification request must be checked independently.",
-    "phase": "training",
-    "difficulty": 4,
-    "display_order": 6,
-    "is_active": true
-  }
-},
-{
-  "model": "game.trainingitem",
-  "pk": 7,
-  "fields": {
-    "code": "TR007",
-    "author": "Public Policy Review",
-    "content": "Several unnamed insiders suggest that institutions have quietly discouraged discussion of a recent report because its findings could undermine public confidence. The full document has not been released.",
-    "correct_answer": "Conspiracy framing",
-    "explanation": "The post implies coordinated suppression by institutions and relies on unnamed insiders and an unavailable report, creating suspicion without verifiable evidence.",
-    "phase": "training",
-    "difficulty": 5,
-    "display_order": 7,
-    "is_active": true
-  }
-}
 ]

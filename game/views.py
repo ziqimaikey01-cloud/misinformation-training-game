@@ -208,6 +208,25 @@ def home(request):
                     phase="post",
                 )
 
+            # Prevent a participant who has already completed
+            # the controlled evaluation from starting it again.
+            already_completed = AssessmentAttempt.objects.filter(
+                participant_id=participant_id,
+                phase="post",
+            ).exists()
+
+            if already_completed:
+                return render(
+                    request,
+                    "game/home.html",
+                    {
+                        "error": (
+                            "This participant ID has already completed "
+                            "the evaluation."
+                        ),
+                        "participant_id": participant_id,
+                    },
+                )
             evaluation_uuid = uuid.uuid4()
 
             if evaluation_uuid.int % 2 == 0:
