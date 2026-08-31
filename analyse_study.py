@@ -193,17 +193,28 @@ def describe(series):
 
 
 def save_figure(fig, path):
+    """Save each dissertation figure as both PNG and vector PDF."""
     fig.tight_layout()
+
+    png_path = Path(path).with_suffix(".png")
+    pdf_path = Path(path).with_suffix(".pdf")
+
     fig.savefig(
-        path,
+        png_path,
         dpi=300,
         bbox_inches="tight",
     )
+
+    fig.savefig(
+        pdf_path,
+        bbox_inches="tight",
+    )
+
     plt.close(fig)
 
 
 def format_percent_axis(ax):
-    ax.set_ylim(0, 100)
+    ax.set_ylim(0, 103)
     ax.set_ylabel("Accuracy (%)")
 
 
@@ -1293,6 +1304,12 @@ stage2_item_results.to_csv(
 # FIGURE 1: CLASSIFICATION PRE VS POST
 # ============================================================
 
+paired_rng = np.random.default_rng(42)
+participant_jitter = {
+    pid: paired_rng.normal(0, 0.018)
+    for pid in master["participant_id"]
+}
+
 fig, ax = plt.subplots(figsize=(6.5, 5.2))
 
 x_pre = 0
@@ -1303,12 +1320,16 @@ for _, row in master.iterrows():
         row["pre_classification_accuracy"] * 100,
         row["post_classification_accuracy"] * 100,
     ]
+
+    jitter = participant_jitter[row["participant_id"]]
+
     ax.plot(
-        [x_pre, x_post],
+        [x_pre + jitter, x_post + jitter],
         values,
         marker="o",
-        alpha=0.35,
-        linewidth=1,
+        alpha=0.25,
+        linewidth=0.9,
+        markersize=4,
     )
 
 pre_mean = (
@@ -1331,7 +1352,7 @@ ax.scatter(
 ax.set_xticks([x_pre, x_post])
 ax.set_xticklabels(["Pre-test", "Post-test"])
 format_percent_axis(ax)
-ax.set_title("Classification Accuracy Before and After Training")
+# ax.set_title("Classification Accuracy Before and After Training")
 ax.legend()
 ax.grid(axis="y", alpha=0.25)
 
@@ -1352,12 +1373,16 @@ for _, row in master.iterrows():
         row["pre_technique_accuracy"] * 100,
         row["post_technique_accuracy"] * 100,
     ]
+
+    jitter = participant_jitter[row["participant_id"]]
+
     ax.plot(
-        [x_pre, x_post],
+        [x_pre + jitter, x_post + jitter],
         values,
         marker="o",
-        alpha=0.35,
-        linewidth=1,
+        alpha=0.25,
+        linewidth=0.9,
+        markersize=4,
     )
 
 pre_mean = (
@@ -1380,9 +1405,9 @@ ax.scatter(
 ax.set_xticks([x_pre, x_post])
 ax.set_xticklabels(["Pre-test", "Post-test"])
 format_percent_axis(ax)
-ax.set_title(
-    "Technique-Recognition Accuracy Before and After Training"
-)
+# ax.set_title(
+#     "Technique-Recognition Accuracy Before and After Training"
+# )
 ax.legend()
 ax.grid(axis="y", alpha=0.25)
 
@@ -1403,12 +1428,16 @@ for _, row in master.iterrows():
         row["pre_discernment"],
         row["post_discernment"],
     ]
+
+    jitter = participant_jitter[row["participant_id"]]
+
     ax.plot(
-        [x_pre, x_post],
+        [x_pre + jitter, x_post + jitter],
         values,
         marker="o",
-        alpha=0.35,
-        linewidth=1,
+        alpha=0.25,
+        linewidth=0.9,
+        markersize=4,
     )
 
 pre_mean = master["pre_discernment"].mean()
@@ -1426,7 +1455,7 @@ ax.axhline(0, linewidth=1, alpha=0.4)
 ax.set_xticks([x_pre, x_post])
 ax.set_xticklabels(["Pre-test", "Post-test"])
 ax.set_ylabel("Discernment score")
-ax.set_title("Discernment Before and After Training")
+# ax.set_title("Discernment Before and After Training")
 ax.legend()
 ax.grid(axis="y", alpha=0.25)
 
@@ -1442,7 +1471,7 @@ save_figure(
 
 rng = np.random.default_rng(42)
 
-def condition_change_figure(column, ylabel, title, filename):
+def condition_change_figure(column, ylabel, filename):
     feedback = (
         master.loc[
             master["condition"] == "feedback",
@@ -1467,8 +1496,12 @@ def condition_change_figure(column, ylabel, title, filename):
 
     ax.boxplot(
         [feedback, reflection],
-        tick_labels=["Feedback", "Reflection"],
+        tick_labels=[
+            f"Feedback\n(n={len(feedback)})",
+            f"Reflection\n(n={len(reflection)})",
+        ],
         widths=0.5,
+        showfliers=False,
     )
 
     for x_position, values in [
@@ -1490,7 +1523,7 @@ def condition_change_figure(column, ylabel, title, filename):
 
     ax.axhline(0, linewidth=1, alpha=0.4)
     ax.set_ylabel(ylabel)
-    ax.set_title(title)
+    # ax.set_title(title)
     ax.grid(axis="y", alpha=0.25)
 
     save_figure(
@@ -1502,14 +1535,14 @@ def condition_change_figure(column, ylabel, title, filename):
 condition_change_figure(
     "classification_accuracy_change",
     "Change in classification accuracy (percentage points)",
-    "Classification Accuracy Change by Training Condition",
+    # "Classification Accuracy Change by Training Condition",
     "classification_change_by_condition.png",
 )
 
 condition_change_figure(
     "technique_accuracy_change",
     "Change in technique accuracy (percentage points)",
-    "Technique-Recognition Accuracy Change by Training Condition",
+    # "Technique-Recognition Accuracy Change by Training Condition",
     "technique_change_by_condition.png",
 )
 
